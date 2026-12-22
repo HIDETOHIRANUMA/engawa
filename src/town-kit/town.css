@@ -1,0 +1,638 @@
+/* A town's page, and the town's own consultation window. */
+
+/* Hero: the name on a clear band of sky, the landscape below it, then the veranda. */
+
+.hero-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 40px;
+  align-items: end;
+}
+
+.glance {
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+  border-radius: var(--radius);
+  padding: 18px 20px 14px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow);
+}
+
+.glance dl {
+  display: grid;
+  margin: 10px 0 0;
+}
+
+.glance dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+
+.glance dt {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.glance dd {
+  margin: 0;
+  color: var(--accent-dark);
+  font-weight: 700;
+  text-align: right;
+}
+
+.hero-land {
+  background: var(--sky);
+  line-height: 0;
+}
+
+.hero-land img {
+  width: 100%;
+  height: clamp(180px, 24vw, 340px);
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+/* Houses */
+
+.house-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.house-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.house-card:target {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.house-picture {
+  position: relative;
+  line-height: 0;
+}
+
+.house-picture img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 448 / 292;
+  background: var(--sky);
+}
+
+.house-id {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  border-radius: 8px;
+  padding: 4px 9px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.house-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.house-status.available {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.house-status.negotiating {
+  background: #ffffff;
+  color: var(--maybe);
+}
+
+.house-body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 12px;
+  padding: 18px 20px 20px;
+}
+
+.house-body h3 {
+  font-size: 1.14rem;
+}
+
+.house-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.house-money {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.house-money div {
+  padding: 8px 10px;
+}
+
+.house-money div + div {
+  border-left: 1px solid var(--line);
+}
+
+.house-money dt,
+.house-distances dt {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.house-money dd {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.house-money .total {
+  background: var(--tint);
+}
+
+.house-money .total dd {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.house-repairs {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.house-distances {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.house-distances dd {
+  display: grid;
+  margin: 0;
+  font-weight: 600;
+}
+
+.house-distances small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.house-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hazard {
+  border-left: 3px solid #d08a2b;
+  border-radius: 0 8px 8px 0;
+  padding: 8px 12px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 0.88rem;
+}
+
+.house-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.is-negotiating .house-picture img {
+  filter: saturate(0.75);
+}
+
+/* The rules table */
+
+.rules-card {
+  padding: 6px 8px;
+}
+
+.rules th[scope="row"] {
+  min-width: 230px;
+  color: var(--ink);
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.program-name {
+  display: block;
+  font-weight: 700;
+}
+
+.program-ja {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.rules small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.program-amount {
+  min-width: 180px;
+}
+
+.program-amount strong {
+  display: block;
+  color: var(--accent-dark);
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.rules ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.rules li + li {
+  margin-top: 4px;
+}
+
+.rules tr:last-child > * {
+  border-bottom: 0;
+}
+
+.benefits {
+  margin-top: 22px;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  background: var(--tint);
+}
+
+.benefits ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 28px;
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+
+/* The estimate */
+
+.estimate-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.estimate-form,
+.desk-form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+
+
+.estimate-form .primary,
+.desk-form .primary {
+  justify-self: start;
+}
+
+.estimate-result {
+  display: grid;
+  gap: 14px;
+  min-height: 260px;
+  padding: 24px;
+}
+
+.placeholder {
+  align-self: center;
+  justify-self: center;
+  max-width: 40ch;
+  color: var(--muted);
+  text-align: center;
+}
+
+.rules-table td,
+.rules-table th {
+  padding: 10px 8px;
+}
+
+.rules-table td:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.rules-table td:first-child .ja {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.rules-table small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.rules-table tr.status-does_not_qualify td {
+  color: var(--muted);
+}
+
+.estimate-total {
+  display: grid;
+  gap: 6px;
+  border-radius: var(--radius-small);
+  padding: 14px 16px;
+  background: var(--tint);
+}
+
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.total-line.big {
+  border-top: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  padding-top: 8px;
+  font-size: 1.15rem;
+}
+
+.total-line.big strong {
+  color: var(--accent-dark);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.what-if {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Life */
+
+.life-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.life-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius-small);
+  padding: 18px 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.life-card p {
+  color: #3b4641;
+  font-size: 0.96rem;
+}
+
+/* The desk */
+
+.desk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.from-note {
+  border-radius: var(--radius-small);
+  padding: 12px 14px;
+  background: var(--tint);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.details {
+  display: grid;
+  gap: 14px;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 16px;
+}
+
+.inbox {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+}
+
+.inbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inbox-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inbox-count {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  padding: 0 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.inbox-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox-list .empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-small);
+  padding: 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.inbox-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  padding: 12px 14px;
+  background: #fdfdfb;
+}
+
+.inbox-item > strong {
+  color: var(--accent-dark);
+  font-size: 1.02rem;
+}
+
+.inbox-item dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+}
+
+.inbox-item dt {
+  color: var(--muted);
+}
+
+.inbox-item dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.inbox .secondary {
+  justify-self: start;
+}
+
+/* The town's own window, opened when another site's assistant asks to send a request. */
+
+body.consult-window {
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--tint) 0, var(--paper) 280px);
+}
+
+.window-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 20px;
+  background: #ffffff;
+}
+
+.window-top .brand {
+  font-weight: 700;
+}
+
+.window-top .badge {
+  margin-left: auto;
+}
+
+body.consult-window main {
+  display: grid;
+  gap: 16px;
+  width: min(620px, 100% - 32px);
+  margin: 24px auto 40px;
+}
+
+.consult-window .intro {
+  display: grid;
+  gap: 8px;
+}
+
+.consult-window .intro h1 {
+  font-size: 1.8rem;
+}
+
+.consult-window .panel {
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px;
+}
+
+.consult-window .panel h2 {
+  font-size: 1.15rem;
+}
+
+.consult-window .summary dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.consult-window .summary dt {
+  color: var(--muted);
+}
+
+.consult-window .summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.consult-window fieldset {
+  display: grid;
+  gap: 12px;
+}
+
+.consult-window .actions {
+  display: flex;
+  gap: 10px;
+}
+
+.consult-window .reference {
+  color: var(--accent-dark);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 980px) {
+  .house-grid,
+  .life-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .estimate-layout,
+  .desk-layout,
+  .hero-row {
+    grid-template-columns: 1fr;
+  }
+
+  .benefits ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .house-grid,
+  .life-grid {
+    grid-template-columns: 1fr;
+  }
+}

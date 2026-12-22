@@ -1,0 +1,457 @@
+// Builds Engawa and its three demo towns as static agentic sites.
+//
+//   node tools/build.mjs [--hub URL] [--towns URL] [--out FOLDER] [--skill SKILL_DIR]
+//
+// --hub is the address Engawa is served at, and --towns the address the towns are served
+// under, one folder per town. The defaults serve both from this machine:
+//   Engawa http://127.0.0.1:8080/   towns http://localhost:8081/<town id>/
+// Two different origins, so the visitor's browser asks before Engawa's chat contacts a
+// town, as it would between real sites. SKILL_DIR is the agentify-website skill of
+// github.com/cognizant-ai-labs/agentic-web: its runtime is copied unchanged, and its
+// build_network.mjs turns each .hocon into the published .network.json.
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { TownRender } from "./render-town.mjs";
+import { houseSvg, landscapeSvg, crestSvg, engawaMarkSvg, panoramaSvg } from "./art.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(ROOT, "src");
+const TOWN_IDS = ["kiriyama-town", "shiomi-city", "yukino-village"];
+
+/**
+ * Builds every site into one output folder.
+ */
+class SiteBuild {
+  /**
+   * :param options: hub, towns, out and skill, from the command line.
+   */
+  constructor(options) {
+    this.hub = new URL(options.hub);
+    this.towns = new URL(options.towns);
+    this.out = options.out;
+    this.skill = options.skill;
+    this.kitUrl = options.kit;
+  }
+
+  /**
+   * Build all the sites, then check each network.
+   */
+  async run() {
+    rmSync(this.out, { recursive: true, force: true });
+    const towns = [];
+    for (const id of TOWN_IDS) {
+      const { TOWN } = await import(pathToFileURL(join(SRC, "towns", id, "town-data.js")).href);
+      towns.push(TOWN);
+    }
+    for (const town of towns) {
+      this.buildTown(town);
+    }
+    if (existsSync(join(SRC, "hub", "engawa.hocon"))) {
+      await this.buildHub(towns);
+    }
+    console.log(`Built Engawa at ${this.hub.href} and ${towns.length} towns under ${this.towns.href} into ${this.out}`);
+  }
+
+  /**
+   * The address of one town's site.
+   *
+   * :param town: The town's data.
+   * :return: The URL.
+   */
+  townUrl(town) {
+    return new URL(`${town.id}/`, this.towns);
+  }
+
+  /**
+   * The front agent's name for a town, such as "kiriyama_desk".
+   *
+   * :param town: The town's data.
+   * :return: The name.
+   */
+  static frontName(town) {
+    return `${town.id.split("-")[0]}_desk`;
+  }
+
+  /**
+   * The house a town's sample questions name: the first available house within 2 km of
+   * a school.
+   *
+   * :param town: The town's data.
+   * :return: The house id.
+   */
+  static sampleHouse(town) {
+    const house = town.houses.find((item) => item.status === "available" && item.schoolKm <= 2 && !item.hazards.length);
+    return (house || town.houses[0]).id;
+  }
+
+  /**
+   * Build one town's site.
+   *
+   * :param town: The town's data.
+   */
+  buildTown(town) {
+    const dir = join(this.out, "towns", town.id);
+    mkdirSync(join(dir, "js"), { recursive: true });
+    mkdirSync(join(dir, "bridge"), { recursive: true });
+    mkdirSync(join(dir, "img"), { recursive: true });
+    cpSync(join(this.skill, "runtime"), join(dir, "runtime"), { recursive: true });
+    cpSync(join(SRC, "shared", "fonts"), join(dir, "fonts"), { recursive: true });
+    for (const name of readdirSync(join(SRC, "town-kit", "js"))) {
+      cpSync(join(SRC, "town-kit", "js", name), join(dir, "js", name));
+    }
+    cpSync(join(SRC, "shared", "js", "format.js"), join(dir, "js", "format.js"));
+    cpSync(join(SRC, "towns", town.id, "town-data.js"), join(dir, "js", "town-data.js"));
+    cpSync(join(SRC, "town-kit", "site-actions.js"), join(dir, "site-actions.js"));
+    cpSync(join(SRC, "town-kit", "site.js"), join(dir, "site.js"));
+    cpSync(join(SRC, "town-kit", "bridge", "bridge-actions.js"), join(dir, "bridge", "bridge-actions.js"));
+    const consult = readFileSync(join(SRC, "town-kit", "bridge", "consult-window.js"), "utf8");
+    writeFileSync(join(dir, "bridge", "consult-window.js"), consult.replaceAll("__ENGAWA_ORIGIN__", this.hub.origin));
+    writeFileSync(join(dir, "styles.css"), SiteBuild.styles(town.theme, ["base.css", "layout.css"], join(SRC, "town-kit", "town.css")));
+    writeFileSync(join(dir, "favicon.svg"), crestSvg(town));
+    writeFileSync(join(dir, "img", "hero.svg"), landscapeSvg(town.landscape, 1600, 360, town.name));
+    for (const house of town.houses) {
+      writeFileSync(join(dir, "img", `house-${house.id}.svg`), houseSvg(house, town.landscape));
+    }
+    const page = TownRender.page(town, { hub: this.hub.href, kit: this.kitUrl });
+    writeFileSync(join(dir, "index.html"), SiteBuild.withPolicy(page, SiteBuild.policy([])));
+    const hocon = readFileSync(join(SRC, "town-kit", "akiya_desk.hocon"), "utf8")
+      .replaceAll("__TOWN_NAME__", town.name)
+      .replaceAll("__FRONT__", SiteBuild.frontName(town))
+      .replaceAll("__SAMPLE_HOUSE__", SiteBuild.sampleHouse(town));
+    writeFileSync(join(dir, "akiya_desk.hocon"), hocon);
+    const sampleQueries = SiteBuild.sampleQueries(hocon);
+    writeFileSync(join(dir, "agent-manifest.json"), `${JSON.stringify(SiteBuild.townManifest(town, sampleQueries), null, 2)}\n`);
+    writeFileSync(join(dir, "links.json"), `${JSON.stringify({ version: 1, networks: { akiya_desk: {} } }, null, 2)}\n`);
+    this.buildNetwork(dir, "akiya_desk");
+  }
+
+  /**
+   * Build Engawa's site.
+   *
+   * :param towns: The towns' data.
+   */
+  async buildHub(towns) {
+    const { HubRender } = await import("./render-hub.mjs");
+    const dir = join(this.out, "hub");
+    mkdirSync(join(dir, "js"), { recursive: true });
+    mkdirSync(join(dir, "bridge"), { recursive: true });
+    mkdirSync(join(dir, "img"), { recursive: true });
+    cpSync(join(this.skill, "runtime"), join(dir, "runtime"), { recursive: true });
+    cpSync(join(SRC, "shared", "fonts"), join(dir, "fonts"), { recursive: true });
+    for (const name of readdirSync(join(SRC, "hub", "js"))) {
+      cpSync(join(SRC, "hub", "js", name), join(dir, "js", name));
+    }
+    cpSync(join(SRC, "shared", "js", "format.js"), join(dir, "js", "format.js"));
+    cpSync(join(SRC, "hub", "site-actions.js"), join(dir, "site-actions.js"));
+    cpSync(join(SRC, "hub", "site.js"), join(dir, "site.js"));
+    cpSync(join(SRC, "hub", "bridge", "bridge-actions.js"), join(dir, "bridge", "bridge-actions.js"));
+    const directory = towns.map((town) => SiteBuild.directoryEntry(town, this.townUrl(town)));
+    writeFileSync(join(dir, "js", "town-directory.js"), SiteBuild.directoryModule(directory));
+    writeFileSync(join(dir, "styles.css"), SiteBuild.styles({ accent: "#B4532A", accentDark: "#8E3F1E", tint: "#FBEFE6", sky: "#D8ECF6" }, ["base.css", "layout.css"], join(SRC, "hub", "hub.css")));
+    writeFileSync(join(dir, "favicon.svg"), engawaMarkSvg());
+    writeFileSync(join(dir, "img", "panorama.svg"), panoramaSvg(1600, 560));
+    for (const town of towns) {
+      writeFileSync(join(dir, "img", `crest-${town.id}.svg`), crestSvg(town));
+      writeFileSync(join(dir, "img", `town-${town.id}.svg`), landscapeSvg(town.landscape, 1600, 360, town.name));
+    }
+    const page = HubRender.page(directory, { kit: this.kitUrl });
+    const townOrigins = [...new Set(directory.map((entry) => new URL(entry.site).origin))];
+    writeFileSync(join(dir, "index.html"), SiteBuild.withPolicy(page, SiteBuild.policy(townOrigins)));
+    let hocon = readFileSync(join(SRC, "hub", "engawa.hocon"), "utf8");
+    hocon = hocon
+      .replaceAll("__TOWN_NETWORKS__", directory.map((entry) => JSON.stringify(entry.network)).join(",\n                "))
+      .replaceAll("__LINK_LABELS__", directory.map((entry) => `${JSON.stringify(entry.network)}: ${JSON.stringify(`${entry.name} (fictional demo town)`)}`).join(",\n        "))
+      .replaceAll("__TOWN_TOOLS__", directory.map((entry) => `${entry.tool} (${entry.name})`).join(", "));
+    writeFileSync(join(dir, "engawa.hocon"), hocon);
+    const manifest = SiteBuild.hubManifest(SiteBuild.sampleQueries(hocon), townOrigins);
+    writeFileSync(join(dir, "agent-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+    writeFileSync(join(dir, "links.json"), `${JSON.stringify({ version: 1, networks: { engawa: {} } }, null, 2)}\n`);
+    this.buildNetwork(dir, "engawa");
+  }
+
+  /**
+   * One town's entry in Engawa's directory.
+   *
+   * :param town: The town's data.
+   * :param site: The town's site URL.
+   * :return: The entry.
+   */
+  static directoryEntry(town, site) {
+    const network = new URL("akiya_desk", site).href;
+    return {
+      id: town.id,
+      name: town.name,
+      nameJa: town.nameJa,
+      kind: town.kind,
+      kindJa: town.kindJa,
+      landscape: town.landscape,
+      tagline: town.tagline,
+      population: town.population,
+      fromTokyo: town.fromTokyo,
+      theme: town.theme,
+      deskName: town.desk.name,
+      site: site.href,
+      network: network,
+      bridge: new URL("bridge/action-bridge.html", site).href,
+      tool: SiteBuild.safeName(new URL(network).pathname.replace(/^\//, "")),
+    };
+  }
+
+  /**
+   * The partner tool name the runtime gives a network URL's path, as runtime/runner.js
+   * does with safeName.
+   *
+   * :param text: The path without its leading slash.
+   * :return: The name.
+   */
+  static safeName(text) {
+    return text.replace(/[^A-Za-z0-9_-]/g, "_").replace(/-/g, "_").slice(0, 60);
+  }
+
+  /**
+   * Write Engawa's town directory as a module.
+   *
+   * :param directory: The entries.
+   * :return: The module's text.
+   */
+  static directoryModule(directory) {
+    return `// Written by tools/build.mjs: the towns Engawa knows, where their sites are, and the
+// partner tool name each town's network gets in Engawa's chat.
+export const TOWNS = ${JSON.stringify(directory, null, 2)};
+`;
+  }
+
+  /**
+   * Put a site's colours in front of the shared and site stylesheets.
+   *
+   * :param theme: accent, accentDark, tint and sky.
+   * :param shared: The shared stylesheets' names in src/shared.
+   * :param own: The site's own stylesheet.
+   * :return: The whole stylesheet.
+   */
+  static styles(theme, shared, own) {
+    const vars = `:root {\n  --accent: ${theme.accent};\n  --accent-dark: ${theme.accentDark};\n  --tint: ${theme.tint};\n  --sky: ${theme.sky};\n}\n\n`;
+    const parts = shared.map((name) => readFileSync(join(SRC, "shared", name), "utf8"));
+    return vars + parts.join("\n") + "\n" + readFileSync(own, "utf8");
+  }
+
+  /**
+   * The page's Content-Security-Policy: only this site's own scripts, styles, fonts and
+   * images; connections only over HTTPS (the visitor's AI provider) and to the partner
+   * sites; frames only for the partner sites' bridges; Trusted Types for any HTML.
+   *
+   * :param partners: The partner origins.
+   * :return: The policy.
+   */
+  static policy(partners) {
+    const extra = partners.length ? ` ${partners.join(" ")}` : "";
+    return [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
+      "font-src 'self'",
+      `connect-src 'self' https:${extra}`,
+      `frame-src 'self'${extra}`,
+      "worker-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "require-trusted-types-for 'script'",
+      "trusted-types agentify-website",
+    ].join("; ");
+  }
+
+  /**
+   * Add the policy to a page's head.
+   *
+   * :param page: The page.
+   * :param policy: The policy.
+   * :return: The page with the policy.
+   */
+  static withPolicy(page, policy) {
+    return page.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${policy}">`);
+  }
+
+  /**
+   * Read metadata.sample_queries from a .hocon, which the manifest repeats.
+   *
+   * :param hocon: The .hocon text.
+   * :return: The queries.
+   */
+  static sampleQueries(hocon) {
+    const block = /"sample_queries":\s*\[([\s\S]*?)\]/.exec(hocon);
+    return JSON.parse(`[${block[1]}]`);
+  }
+
+  /**
+   * A town's agent-manifest.json.
+   *
+   * :param town: The town's data.
+   * :param sampleQueries: The network's sample queries.
+   * :return: The manifest.
+   */
+  static townManifest(town, sampleQueries) {
+    const front = SiteBuild.frontName(town);
+    return {
+      brand: `${town.name} Desk Assistant`,
+      networks: [
+        {
+          name: "akiya_desk",
+          front_man: front,
+          hocon: "./akiya_desk.network.json",
+          description: `${town.name}'s relocation desk, a fictional demo town: houses for sale, the town's support rules run for your household, and the desk's form.`,
+          tags: ["agentified-website", "akiya", "relocation", "japan", "engawa-town-kit"],
+          sample_queries: sampleQueries,
+        },
+      ],
+      llm_router: {
+        base_url: "https://api.otari.ai/api/v1",
+        mock: false,
+        byok_router: "https://api.otari.ai/api/v1",
+      },
+      allowed_peers: [],
+      peer_policy: {
+        mode: "closed",
+        deny_origins: [],
+        note: "Local agents and page-local actions only. Other sites may call this network: its bridge shares the town's public reads with every site and opens the town's own window for a consultation request from Engawa.",
+      },
+      agent_mcp: {
+        protocol: "nsdeploy-agent-mcp/v1",
+        network: "akiya_desk",
+        front_man: front,
+        available: false,
+        reason: "This is a static bundle; a public MCP facade requires an application host.",
+      },
+      theme: { primary: town.theme.accent },
+      linking: {
+        protocol: "nsdeploy-link/v1",
+        exports: [{ network: "akiya_desk", front_man: front, aliases: ["akiya_desk", front], url: "akiya_desk" }],
+        imports: [],
+        link_updates: { mode: "browser-local" },
+      },
+      deployment: {
+        mode: "static",
+        self_contained_runtime: true,
+        browser_mock: false,
+        direct_byok: true,
+        direct_mcp_requires_cors: true,
+        public_mcp_facade: false,
+      },
+      actions: {
+        version: 1,
+        module: "./site-actions.js",
+        bridge: "./bridge/action-bridge.html",
+        agentTools: ["get_town_guide", "find_houses", "estimate_support", "prepare_consultation", "request_consultation"],
+      },
+    };
+  }
+
+  /**
+   * Engawa's agent-manifest.json.
+   *
+   * :param sampleQueries: The network's sample queries.
+   * :param townOrigins: The towns' origins.
+   * :return: The manifest.
+   */
+  static hubManifest(sampleQueries, townOrigins) {
+    return {
+      brand: "Engawa",
+      networks: [
+        {
+          name: "engawa",
+          front_man: "engawa_guide",
+          hocon: "./engawa.network.json",
+          description: "Engawa compares Japan's towns for your household before you give any of them your name: each town's own assistant answers from its own published rules.",
+          tags: ["agentified-website", "akiya", "relocation", "japan", "privacy"],
+          sample_queries: sampleQueries,
+        },
+      ],
+      llm_router: {
+        base_url: "https://api.otari.ai/api/v1",
+        mock: false,
+        byok_router: "https://api.otari.ai/api/v1",
+      },
+      allowed_peers: townOrigins,
+      peer_policy: {
+        mode: "closed",
+        deny_origins: [],
+        note: "Engawa calls only the town sites in allowed_peers, each time after the visitor agrees on a card that shows the request. Towns get the household's facts in that request, never names or contacts.",
+      },
+      agent_mcp: {
+        protocol: "nsdeploy-agent-mcp/v1",
+        network: "engawa",
+        front_man: "engawa_guide",
+        available: false,
+        reason: "This is a static bundle; a public MCP facade requires an application host.",
+      },
+      theme: { primary: "#B4532A" },
+      linking: {
+        protocol: "nsdeploy-link/v1",
+        exports: [{ network: "engawa", front_man: "engawa_guide", aliases: ["engawa", "engawa_guide"], url: "engawa" }],
+        imports: [],
+        link_updates: { mode: "browser-local" },
+      },
+      deployment: {
+        mode: "static",
+        self_contained_runtime: true,
+        browser_mock: false,
+        direct_byok: true,
+        direct_mcp_requires_cors: true,
+        public_mcp_facade: false,
+      },
+      actions: {
+        version: 1,
+        module: "./site-actions.js",
+        bridge: "./bridge/action-bridge.html",
+        agentTools: ["get_household", "set_household", "list_towns"],
+      },
+    };
+  }
+
+  /**
+   * Turn a site's .hocon into its .network.json with the skill's build, and check it.
+   *
+   * :param dir: The site's folder.
+   * :param network: The network's name.
+   */
+  buildNetwork(dir, network) {
+    const script = join(this.skill, "scripts", "build_network.mjs");
+    execFileSync("node", [script, join(dir, `${network}.hocon`), "--manifest", join(dir, "agent-manifest.json")], { stdio: "inherit" });
+  }
+}
+
+/**
+ * Read the command line.
+ *
+ * :param argv: The arguments after the script.
+ * :return: The options.
+ */
+function readOptions(argv) {
+  const options = {
+    hub: "http://127.0.0.1:8080/",
+    towns: "http://localhost:8081/",
+    out: join(ROOT, "dist", "local"),
+    skill: process.env.SKILL_DIR || "/home/user/cognizant-ai-labs/agentic-web/skills/agentify-website",
+    kit: "https://github.com/cognizant-ai-labs/agentic-web",
+  };
+  for (let index = 0; index < argv.length; index += 2) {
+    const key = argv[index].replace(/^--/, "");
+    if (!(key in options)) {
+      throw new Error(`Unknown option ${argv[index]}`);
+    }
+    options[key] = argv[index + 1];
+  }
+  for (const key of ["hub", "towns"]) {
+    if (!options[key].endsWith("/")) {
+      options[key] += "/";
+    }
+  }
+  if (!existsSync(join(options.skill, "runtime"))) {
+    throw new Error(`No runtime in ${options.skill}: pass --skill with the agentify-website skill's folder.`);
+  }
+  return options;
+}
+
+await new SiteBuild(readOptions(process.argv.slice(2))).run();

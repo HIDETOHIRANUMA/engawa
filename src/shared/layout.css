@@ -1,0 +1,248 @@
+/* Layout shared by Engawa and the towns: top bar, hero band, steps, footer. */
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 12px;
+  top: 12px;
+  z-index: 50;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #ffffff;
+}
+
+/* Top bar */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--ink);
+}
+
+.brand-name {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-ja {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.topnav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.topnav a {
+  border-radius: 999px;
+  padding: 7px 12px;
+  color: var(--ink);
+  font-size: 0.94rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.topnav a:hover {
+  background: var(--tint);
+  color: var(--accent-dark);
+}
+
+.topnav .topnav-ask {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.topnav .topnav-ask:hover {
+  background: var(--accent-dark);
+  color: #ffffff;
+}
+
+/* Hero band */
+
+.hero-sky {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 70%, #ffffff) 0%, var(--sky) 100%);
+  padding: 64px 0 18px;
+}
+
+.hero-copy {
+  display: grid;
+  gap: 14px;
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 5.4vw, 4.2rem);
+  letter-spacing: -0.025em;
+}
+
+.hero h1 span {
+  margin-left: 0.18em;
+  color: var(--accent-dark);
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tagline {
+  max-width: 52ch;
+  color: #34403a;
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Steps, after the clarity of a public office's forms */
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps a {
+  display: flex;
+  gap: 12px;
+  border-top: 4px solid var(--line);
+  padding: 14px 4px 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.steps a:hover {
+  border-top-color: var(--accent);
+}
+
+.steps li:first-child a {
+  border-top-color: var(--accent);
+}
+
+.step-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.steps strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.steps small {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* The assistant */
+
+.assistant-card {
+  padding: 28px;
+}
+
+.assistant-card > h2 {
+  margin: 6px 0 8px;
+}
+
+/* Footer */
+
+.footer {
+  margin-top: 88px;
+  border-top: 1px solid var(--line);
+  padding: 36px 0 48px;
+  background: #ffffff;
+}
+
+.footer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 32px;
+}
+
+.footer-name {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.footer-links {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 980px) {
+  .topnav a:not(.topnav-ask) {
+    display: none;
+  }
+
+  .footer-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .field-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topbar .badge {
+    display: none;
+  }
+
+  .hero-sky {
+    padding-top: 40px;
+  }
+}

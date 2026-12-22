@@ -1,0 +1,642 @@
+/* Engawa and its towns share this base: type, colour tokens, buttons, forms, cards,
+   chips, tables and the assistant block. Each site's build puts its own accent colours
+   in front of it, as --accent, --accent-dark, --tint and --sky. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("fonts/noto-sans-jp.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --paper: #fbfaf6;
+  --surface: #ffffff;
+  --ink: #1d2521;
+  --muted: #56615b;
+  --line: #e1e4de;
+  --line-strong: #c9cec7;
+  --wood: #dcb486;
+  --wood-line: #c0915f;
+  --wood-dark: #8a6142;
+  --qualifies: #1f7a46;
+  --qualifies-bg: #e6f4eb;
+  --maybe: #8a5a00;
+  --maybe-bg: #fff3d6;
+  --not: #6b716d;
+  --not-bg: #eff1ee;
+  --warn-ink: #7a4300;
+  --warn-bg: #fff4e2;
+  --radius: 16px;
+  --radius-small: 10px;
+  --shadow: 0 1px 2px rgba(29, 37, 33, 0.05), 0 10px 30px rgba(29, 37, 33, 0.07);
+  --font: "Archivo", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --page: 1160px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.6 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[lang="ja"],
+.ja {
+  font-family: "Noto Sans JP", var(--font);
+  font-feature-settings: "palt";
+  letter-spacing: 0.02em;
+}
+
+:where(h1, h2, h3):where(:not(#agent-app *)) {
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+:where(h1):where(:not(#agent-app *)) {
+  font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+}
+
+:where(h2):where(:not(#agent-app *)) {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+}
+
+:where(h3):where(:not(#agent-app *)) {
+  font-size: 1.12rem;
+}
+
+:where(p):where(:not(#agent-app *)) {
+  margin: 0;
+}
+
+a {
+  color: var(--accent-dark);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+.wrap {
+  width: min(var(--page), 100% - 40px);
+  margin-inline: auto;
+}
+
+.eyebrow {
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lead {
+  color: var(--muted);
+  font-size: 1.08rem;
+  max-width: 62ch;
+}
+
+.section {
+  padding: 72px 0 8px;
+}
+
+.section-head {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fineprint {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+/* Buttons */
+
+.button,
+button.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 22px;
+  background: var(--accent);
+  color: #ffffff;
+  font: 600 1rem/1.2 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.button:hover,
+button.primary:hover {
+  background: var(--accent-dark);
+  color: #ffffff;
+}
+
+.button:active,
+button.primary:active {
+  transform: translateY(1px);
+}
+
+.button.ghost,
+button.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  padding: 10.5px 20px;
+  background: transparent;
+  color: var(--accent-dark);
+  font: 600 1rem/1.2 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.ghost:hover,
+button.secondary:hover {
+  background: var(--tint);
+  color: var(--accent-dark);
+}
+
+.button.small,
+button.small {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.button.ghost.small {
+  padding: 6.5px 13px;
+}
+
+/* Cards, chips and notices */
+
+.card,
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 3px 11px;
+  background: var(--tint);
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip.plain {
+  background: var(--not-bg);
+  color: var(--muted);
+}
+
+.chip.warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.notice {
+  border-radius: var(--radius-small);
+  padding: 12px 16px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+ul.notice {
+  margin: 0;
+  padding-left: 34px;
+}
+
+.sent {
+  border-radius: var(--radius-small);
+  padding: 12px 16px;
+  background: var(--qualifies-bg);
+  color: var(--qualifies);
+  font-weight: 600;
+}
+
+.status-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-chip.qualifies {
+  background: var(--qualifies-bg);
+  color: var(--qualifies);
+}
+
+.status-chip.might_qualify {
+  background: var(--maybe-bg);
+  color: var(--maybe);
+}
+
+.status-chip.does_not_qualify {
+  background: var(--not-bg);
+  color: var(--not);
+}
+
+/* Forms */
+
+:where(label):where(:not(#agent-app *)) {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+:where(input, select, textarea):where(:not(#agent-app *)) {
+  width: 100%;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  padding: 10px 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font: 400 1rem/1.4 var(--font);
+}
+
+:where(input, select, textarea):where(:not(#agent-app *)):focus {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  outline-offset: 0;
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+:where(textarea):where(:not(#agent-app *)) {
+  min-height: 84px;
+  resize: vertical;
+}
+
+:where(fieldset):where(:not(#agent-app *)) {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+:where(legend):where(:not(#agent-app *)) {
+  padding: 0;
+  font-weight: 700;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field small,
+.field-help {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+
+.field-error {
+  color: #a3261b;
+  font-size: 0.86rem;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+}
+
+.check input {
+  margin-top: 5px;
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: #ffffff;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choice-row label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent-dark);
+}
+
+/* Tables */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+:where(table):where(:not(#agent-app *)) {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+:where(th, td):where(:not(#agent-app *)) {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+:where(th):where(:not(#agent-app *)) {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+td.num,
+th.num {
+  text-align: right;
+}
+
+/* The assistant */
+
+.assistant {
+  margin-top: 0;
+}
+
+.assistant-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+#assistant-status {
+  margin-top: 10px;
+  border-radius: var(--radius-small);
+  padding: 10px 14px;
+  background: var(--tint);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+#agent-app {
+  --ns-font: var(--font);
+  --ns-bg: #ffffff;
+  --ns-fg: var(--ink);
+  --ns-primary: var(--accent);
+  --ns-accent: var(--accent-dark);
+  --ns-border: var(--line-strong);
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: var(--tint);
+  --ns-muted: var(--muted);
+  margin-top: 18px;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 600px;
+}
+
+#agent-app .ns-chat {
+  background: var(--ns-bg);
+}
+
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] {
+  width: auto;
+}
+
+#agent-app .ns-header {
+  flex-wrap: wrap;
+}
+
+#agent-app .ns-settings-body label {
+  margin: 4px 0;
+  font-weight: 400;
+}
+
+#agent-app .ns-w-label {
+  font-family: inherit;
+}
+
+#agent-app .ns-widget label {
+  margin: 0;
+}
+
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle {
+  font-weight: 400;
+}
+
+#agent-app .ns-w-toggle {
+  font-size: 13px;
+}
+
+#agent-app button {
+  margin: 0;
+}
+
+#agent-app .ns-w-choice {
+  color: var(--ns-fg);
+}
+
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover {
+  background: transparent;
+}
+
+#agent-app .ns-w-choice:disabled:hover {
+  background: #fafbfc;
+}
+
+#agent-app .ns-consent {
+  background: #fffbeb;
+}
+
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
+  display: none;
+}
+
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+}
+
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+
+#agent-app .ns-consent-actions button {
+  white-space: nowrap;
+}
+
+body > dialog h2 {
+  margin: 0 0 12px;
+  font: 700 1.25em var(--font);
+}
+
+body > dialog button {
+  margin-right: 8px;
+}
+
+.assistant-review {
+  max-width: 640px;
+  width: 85%;
+  max-height: 85vh;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 24px;
+  font: 16px var(--font);
+}
+
+.assistant-review dl {
+  display: grid;
+  grid-template-columns: fit-content(40%) 1fr;
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+
+.assistant-review dt {
+  font-weight: 600;
+}
+
+.assistant-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.assistant-review details {
+  margin: 12px 0;
+}
+
+.assistant-review pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant-review .assistant-decline {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+
+/* The wooden engawa: a strip of boards under each hero, the sites' shared motif. */
+
+.deck {
+  height: 26px;
+  background:
+    linear-gradient(var(--wood-line), var(--wood-line)) 0 0 / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 239px, var(--wood-line) 239px 241px),
+    linear-gradient(var(--wood), #d3a879);
+}
+
+@media (max-width: 760px) {
+  .assistant-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .assistant-review dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .assistant-review dd {
+    margin-bottom: 8px;
+  }
+
+  .section {
+    padding-top: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
