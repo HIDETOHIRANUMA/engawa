@@ -19,10 +19,12 @@ export const TOWN = {
   population: 3900,
   fromTokyo: "2 h 40 min from Tokyo Station by Shinkansen, local train and bus",
   theme: {
-    accent: "#2E7A4E",
-    accentDark: "#215C3A",
-    tint: "#EAF4EC",
-    sky: "#DDEFE6",
+    accent: "#0B7A4B",
+    accentDark: "#075836",
+    tint: "#E3F8E6",
+    sky: "#7FDCAB",
+    // Where the picture is cut on a phone, so the sun stays in view.
+    heroFocus: "72%",
   },
   desk: {
     name: "Kiriyama Relocation Desk",
@@ -164,7 +166,7 @@ export const TOWN = {
       features: ["garden", "parking"],
       hazards: [],
       status: "available",
-      look: { style: "two-storey", roof: "#5B6B78", wall: "#EFE3CF", trim: "#8A5A3B", extras: ["garden"] },
+      look: { style: "two-storey", roof: "#2C4E9A", wall: "#FFF6E2", trim: "#4A2A18", extras: ["garden"] },
     },
     {
       id: "KR-03",
@@ -185,7 +187,7 @@ export const TOWN = {
       features: ["field", "engawa", "storehouse", "parking", "garden"],
       hazards: [],
       status: "available",
-      look: { style: "farmhouse", roof: "#6E7A70", wall: "#E8DCC4", trim: "#6B4A33", extras: ["storehouse", "field"] },
+      look: { style: "farmhouse", roof: "#8A4F2A", wall: "#FFE3B5", trim: "#4A2A18", extras: ["storehouse", "field"] },
     },
     {
       id: "KR-11",
@@ -205,7 +207,7 @@ export const TOWN = {
       features: ["parking", "garden"],
       hazards: [],
       status: "available",
-      look: { style: "modern", roof: "#4D5966", wall: "#F3EEE6", trim: "#7A6A5A", extras: [] },
+      look: { style: "modern", roof: "#3D4A63", wall: "#FFFFFF", trim: "#4A2A18", extras: [] },
     },
     {
       id: "KR-14",
@@ -227,7 +229,7 @@ export const TOWN = {
       hazards: ["landslide_warning"],
       hazardNote: "The slope behind the house is in a landslide warning zone.",
       status: "under_negotiation",
-      look: { style: "one-storey", roof: "#7A6E62", wall: "#EADFC8", trim: "#7B5232", extras: ["field"] },
+      look: { style: "one-storey", roof: "#2C4E9A", wall: "#FFF6E2", trim: "#4A2A18", extras: ["field"] },
     },
     {
       id: "KR-18",
@@ -247,7 +249,7 @@ export const TOWN = {
       features: ["garden", "parking"],
       hazards: [],
       status: "available",
-      look: { style: "two-storey", roof: "#3F5560", wall: "#F1E6D2", trim: "#7E5638", extras: ["garden"] },
+      look: { style: "two-storey", roof: "#C93A18", wall: "#FFE3B5", trim: "#4A2A18", extras: ["garden"] },
     },
     {
       id: "KR-21",
@@ -267,7 +269,7 @@ export const TOWN = {
       features: ["parking"],
       hazards: [],
       status: "available",
-      look: { style: "modern", roof: "#55606B", wall: "#F5F1EA", trim: "#6E6E6E", extras: [] },
+      look: { style: "modern", roof: "#3D4A63", wall: "#FFFFFF", trim: "#4A2A18", extras: [] },
     },
   ],
 };

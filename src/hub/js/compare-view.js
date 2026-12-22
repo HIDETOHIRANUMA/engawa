@@ -145,6 +145,40 @@ export class CompareView {
   }
 
   /**
+   * Make the picture of who pays what: one bar per town, as long as the house's price and
+   * repairs, split into the town's support and the rest. The table under it has the same
+   * numbers in full.
+   *
+   * :param results: TownAsker results, in the towns' order.
+   * :return: The figure element.
+   */
+  static bars(results) {
+    const priced = results.filter((result) => result.ok && result.estimate.house);
+    const figure = Format.element("figure", "", "bars");
+    figure.append(Format.element("figcaption", "Who pays for the house", "bars-title"));
+    const longest = Math.max(1, ...priced.map((result) => result.estimate.house.totalYen));
+    for (const { town, best, estimate } of priced) {
+      const { totalYen, youWouldPayYen } = estimate.house;
+      const support = totalYen - youWouldPayYen;
+      const row = Format.element("div", "", "bars-row");
+      row.style.setProperty("--town-accent", town.theme.accent);
+      const name = Format.element("p", town.name, "bars-town");
+      name.append(Format.element("small", `${best.id}, ${Format.yenShort(totalYen)} with repairs`));
+      const bar = Format.element("div", "", "bars-bar");
+      bar.style.setProperty("--length", `${(100 * totalYen) / longest}%`);
+      for (const [className, yen, words] of [["bars-you", youWouldPayYen, "You"], ["bars-support", support, "Town support"]]) {
+        const part = Format.element("div", "", className);
+        part.style.setProperty("--share", String(yen / totalYen));
+        part.append(Format.element("span", words), Format.element("strong", Format.yenShort(yen), "num"));
+        bar.append(part);
+      }
+      row.append(name, bar);
+      figure.append(row);
+    }
+    return figure;
+  }
+
+  /**
    * Make the table that compares the towns that answered.
    *
    * :param results: TownAsker results, in the towns' order.

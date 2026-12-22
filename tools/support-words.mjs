@@ -35,23 +35,24 @@ export class SupportWords {
   }
 
   /**
-   * Describe one amount rule in a few words, for the hero's card.
+   * Describe one amount rule as one big figure and a few words, for the band of key
+   * numbers under a town's hero.
    *
    * :param amount: The rule from town-data.js.
-   * :return: Such as "¥1M + ¥1M a child".
+   * :return: big, such as "¥1M", and small, such as "plus ¥1M a child".
    */
-  static short(amount) {
+  static headline(amount) {
     switch (amount.kind) {
       case "household":
-        return amount.perChildUnder18 ? `${Html.yenShort(amount.household)} + ${Html.yenShort(amount.perChildUnder18)} a child` : `${Html.yenShort(amount.household)} a household`;
+        return { big: Html.yenShort(amount.household), small: amount.perChildUnder18 ? `plus ${Html.yenShort(amount.perChildUnder18)} a child` : "a household" };
       case "flat":
-        return `${Html.yenShort(amount.household)} a household`;
+        return { big: Html.yenShort(amount.household), small: "a household" };
       case "perChild":
-        return `${Html.yenShort(amount.perChild)} a child`;
+        return { big: Html.yenShort(amount.perChild), small: "a child" };
       case "annual":
-        return `${Html.yenShort(amount.perYear)} a year`;
+        return { big: Html.yenShort(amount.perYear), small: "a year" };
       case "share":
-        return `${SupportWords.share(amount.rate).toLowerCase()}, up to ${Html.yenShort(amount.cap)}`;
+        return { big: SupportWords.share(amount.rate), small: `of the ${amount.of === "price" ? "price" : "repairs"}, up to ${Html.yenShort(amount.cap)}` };
       default:
         throw new Error(`Unknown amount rule ${amount.kind}.`);
     }

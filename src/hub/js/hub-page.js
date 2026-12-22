@@ -230,6 +230,7 @@ export class HubPage {
     if (note) {
       note.textContent = "Each town's bridge page is loading from its own site. Its rules run here, in this tab.";
     }
+    this.doc.querySelector("#answers")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
     try {
       this.results = await Promise.all(TOWNS.map(async (town) => {
         const result = await TownAsker.ask(town, household);
@@ -244,7 +245,7 @@ export class HubPage {
         box.replaceChildren();
         const table = CompareView.table(this.results);
         if (table) {
-          box.append(table);
+          box.append(CompareView.bars(this.results), table);
         }
       }
       this.doc.querySelector("#answers")?.classList.remove("is-stale");

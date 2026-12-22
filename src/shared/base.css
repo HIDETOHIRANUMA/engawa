@@ -5,7 +5,8 @@
 @font-face {
   font-family: "Archivo";
   src: url("fonts/archivo.woff2") format("woff2");
-  font-weight: 400 800;
+  font-weight: 400 900;
+  font-stretch: 100% 125%;
   font-style: normal;
   font-display: swap;
 }
@@ -13,34 +14,46 @@
 @font-face {
   font-family: "Noto Sans JP";
   src: url("fonts/noto-sans-jp.woff2") format("woff2");
-  font-weight: 400 700;
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The towns' names on their doors and landscapes. */
+@font-face {
+  font-family: "Dela Gothic One";
+  src: url("fonts/dela-gothic-one.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  --paper: #fbfaf6;
+  --paper: #fff6e3;
   --surface: #ffffff;
-  --ink: #1d2521;
-  --muted: #56615b;
-  --line: #e1e4de;
-  --line-strong: #c9cec7;
-  --wood: #dcb486;
-  --wood-line: #c0915f;
-  --wood-dark: #8a6142;
-  --qualifies: #1f7a46;
-  --qualifies-bg: #e6f4eb;
+  --ink: #10131f;
+  --muted: #545a6b;
+  --line: #e6dcc6;
+  --line-strong: #10131f;
+  --sun: #ff3d14;
+  --gold: #ffc72c;
+  --sea: #0a5fcb;
+  --leaf: #0b7a4b;
+  --snow: #4149cc;
+  --qualifies: #0b7a4b;
+  --qualifies-bg: #dcf6e3;
   --maybe: #8a5a00;
-  --maybe-bg: #fff3d6;
-  --not: #6b716d;
-  --not-bg: #eff1ee;
-  --warn-ink: #7a4300;
-  --warn-bg: #fff4e2;
-  --radius: 16px;
-  --radius-small: 10px;
-  --shadow: 0 1px 2px rgba(29, 37, 33, 0.05), 0 10px 30px rgba(29, 37, 33, 0.07);
+  --maybe-bg: #fff0c2;
+  --not: #5d6373;
+  --not-bg: #eceef3;
+  --warn-ink: #6f3a00;
+  --warn-bg: #ffeccb;
+  --radius: 6px;
+  --radius-small: 4px;
   --font: "Archivo", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --page: 1160px;
+  --display-ja: "Dela Gothic One", "Noto Sans JP", sans-serif;
+  --pad: clamp(20px, 3.4vw, 64px);
+  --page: 1560px;
 }
 
 *,
@@ -51,14 +64,28 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 72px;
+}
+
+/* Type grows with large screens, so a wide desktop keeps the same proportions. */
+
+@media (min-width: 1680px) {
+  html {
+    font-size: 118%;
+  }
+}
+
+@media (min-width: 2200px) {
+  html {
+    font-size: 140%;
+  }
 }
 
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 16px/1.6 var(--font);
+  font: 450 17px/1.55 var(--font);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -73,21 +100,25 @@ body {
 
 :where(h1, h2, h3):where(:not(#agent-app *)) {
   margin: 0;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  font-weight: 700;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
 :where(h1):where(:not(#agent-app *)) {
-  font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+  font-size: clamp(3.4rem, 8.4vw, 9rem);
 }
 
 :where(h2):where(:not(#agent-app *)) {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-size: clamp(2.9rem, 7.4vw, 8rem);
 }
 
 :where(h3):where(:not(#agent-app *)) {
-  font-size: 1.12rem;
+  font-size: clamp(1.5rem, 2.1vw, 2.1rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 :where(p):where(:not(#agent-app *)) {
@@ -114,32 +145,33 @@ svg {
 }
 
 .wrap {
-  width: min(var(--page), 100% - 40px);
+  width: min(var(--page), 100% - 2 * var(--pad));
   margin-inline: auto;
 }
 
-.eyebrow {
-  color: var(--accent-dark);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .lead {
-  color: var(--muted);
-  font-size: 1.08rem;
-  max-width: 62ch;
+  max-width: 58ch;
+  font-size: clamp(1.08rem, 1.4vw, 1.3rem);
+  line-height: 1.45;
 }
 
 .section {
-  padding: 72px 0 8px;
+  padding: clamp(72px, 9vw, 150px) 0 0;
 }
 
 .section-head {
   display: grid;
-  gap: 10px;
-  margin-bottom: 28px;
+  gap: 22px;
+  margin-bottom: clamp(28px, 3.4vw, 56px);
+}
+
+.sr {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .num {
@@ -152,74 +184,95 @@ svg {
   font-size: 0.84rem;
 }
 
-/* Buttons */
+/* Buttons: solid blocks that sit on their own edge and go down when pressed. */
 
 .button,
 button.primary {
+  --edge: var(--accent-dark);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
   border: 0;
-  border-radius: 999px;
-  padding: 12px 22px;
+  border-radius: var(--radius);
+  padding: 18px 30px;
   background: var(--accent);
+  box-shadow: 0 7px 0 var(--edge);
   color: #ffffff;
-  font: 600 1rem/1.2 var(--font);
+  font: 800 1.12rem/1.1 var(--font);
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
 
 .button:hover,
 button.primary:hover {
-  background: var(--accent-dark);
+  box-shadow: 0 9px 0 var(--edge);
   color: #ffffff;
+  transform: translateY(-2px);
 }
 
 .button:active,
 button.primary:active {
-  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--edge);
+  transform: translateY(6px);
 }
 
 .button.ghost,
 button.secondary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  border: 1.5px solid var(--accent);
-  border-radius: 999px;
-  padding: 10.5px 20px;
-  background: transparent;
-  color: var(--accent-dark);
-  font: 600 1rem/1.2 var(--font);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 18px 28px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 3px var(--ink);
+  color: var(--ink);
+  font: 800 1.12rem/1.1 var(--font);
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
 }
 
 .button.ghost:hover,
 button.secondary:hover {
-  background: var(--tint);
-  color: var(--accent-dark);
+  background: var(--ink);
+  color: #ffffff;
+  transform: none;
 }
 
 .button.small,
 button.small {
-  padding: 8px 14px;
-  font-size: 0.9rem;
+  padding: 12px 16px;
+  font-size: 0.98rem;
 }
 
-.button.ghost.small {
-  padding: 6.5px 13px;
+button.primary.small,
+.button.small:not(.ghost) {
+  box-shadow: 0 4px 0 var(--edge);
+}
+
+button.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 /* Cards, chips and notices */
 
 .card,
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  background: var(--surface);
 }
 
 .chip {
@@ -313,9 +366,9 @@ ul.notice {
 
 :where(input, select, textarea):where(:not(#agent-app *)) {
   width: 100%;
-  border: 1.5px solid var(--line-strong);
+  border: 2px solid var(--line-strong);
   border-radius: var(--radius-small);
-  padding: 10px 12px;
+  padding: 12px 14px;
   background: #ffffff;
   color: var(--ink);
   font: 400 1rem/1.4 var(--font);
@@ -393,18 +446,23 @@ ul.notice {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 7px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  padding: 9px 14px;
   background: #ffffff;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .choice-row label:has(input:checked) {
   border-color: var(--accent);
-  background: var(--tint);
-  color: var(--accent-dark);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.choice-row label:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Tables */
@@ -450,12 +508,10 @@ th.num {
 }
 
 #assistant-status {
-  margin-top: 10px;
-  border-radius: var(--radius-small);
-  padding: 10px 14px;
+  padding: 13px 16px;
   background: var(--tint);
   color: var(--accent-dark);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 #agent-app {
@@ -463,12 +519,14 @@ th.num {
   --ns-bg: #ffffff;
   --ns-fg: var(--ink);
   --ns-primary: var(--accent);
-  --ns-accent: var(--accent-dark);
-  --ns-border: var(--line-strong);
+  --ns-accent: var(--ink);
+  --ns-border: var(--ink);
   --ns-panelbg: #ffffff;
-  --ns-msgbg: var(--tint);
+  --ns-msgbg: var(--paper);
+  --ns-user-bg: var(--sea);
   --ns-muted: var(--muted);
-  margin-top: 18px;
+  --ns-radius: 4px;
+  margin-top: 14px;
 }
 
 .assistant-panels {
@@ -479,11 +537,62 @@ th.num {
 }
 
 #agent-app.ns-composed-app [data-ns-slot="chat"] {
-  height: 600px;
+  height: 640px;
 }
 
-#agent-app .ns-chat {
+#agent-app .ns-chat,
+#agent-app .ns-agents {
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-small);
   background: var(--ns-bg);
+}
+
+#agent-app .ns-msgs {
+  gap: 14px;
+  padding: 18px;
+}
+
+#agent-app .ns-msg {
+  padding: 13px 17px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+#agent-app .ns-msg.user {
+  font-weight: 700;
+}
+
+#agent-app .ns-inputbar {
+  border-top: 3px solid var(--ink);
+}
+
+#agent-app .ns-inputbar :is(input, button) {
+  min-height: 46px;
+  border-radius: var(--radius-small);
+  font-size: 1rem;
+}
+
+#agent-app .ns-inputbar input {
+  border: 2px solid var(--ink);
+}
+
+#agent-app #ns-anodes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+#agent-app .ns-anode {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-small);
+}
+
+#agent-app .ns-agents h3 {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 #agent-app input[type="checkbox"],
@@ -535,8 +644,60 @@ th.num {
   background: #fafbfc;
 }
 
+/* The consent card: a slip of paper with the town's question and the line it will get. */
 #agent-app .ns-consent {
-  background: #fffbeb;
+  align-self: stretch;
+  max-width: none;
+  border: 0;
+  border-left: 12px solid var(--sun);
+  border-radius: 0;
+  padding: 20px 22px;
+  background: var(--gold);
+  color: var(--ink);
+}
+
+#agent-app .ns-consent-title {
+  margin-bottom: 6px;
+  font-size: 1.32rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+#agent-app .ns-consent-sub {
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+#agent-app .ns-consent-req {
+  margin: 12px 0 14px;
+  padding: 14px 16px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+#agent-app .ns-consent-actions button {
+  border-radius: var(--radius-small);
+  padding: 12px 20px;
+  background: var(--ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+#agent-app .ns-consent-actions button.ghost {
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+
+#agent-app .ns-consent-done {
+  color: var(--qualifies);
+  font-weight: 900;
 }
 
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
@@ -604,16 +765,6 @@ body > dialog button {
   background: transparent;
   color: inherit;
   border: 1px solid currentColor;
-}
-
-/* The wooden engawa: a strip of boards under each hero, the sites' shared motif. */
-
-.deck {
-  height: 26px;
-  background:
-    linear-gradient(var(--wood-line), var(--wood-line)) 0 0 / 100% 4px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 239px, var(--wood-line) 239px 241px),
-    linear-gradient(var(--wood), #d3a879);
 }
 
 @media (max-width: 760px) {

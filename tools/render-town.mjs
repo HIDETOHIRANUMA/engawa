@@ -70,9 +70,8 @@ export class TownRender {
 <body class="town">
   <a class="skip" href="#houses">Skip to the houses</a>
   <header class="topbar">
-    <div class="wrap topbar-row">
+    <div class="topbar-row">
       <a class="brand" href="#top" aria-label="${h(town.name)}, top of the page">
-        <img src="favicon.svg" alt="" width="34" height="34">
         <span class="brand-name">${h(town.name)}</span>
         <span class="brand-ja" lang="ja">${h(town.nameJa)}</span>
       </a>
@@ -83,46 +82,31 @@ export class TownRender {
         <a href="#estimate">Estimate</a>
         <a href="#life">Life</a>
         <a href="#desk">Desk</a>
-        <a href="#assistant" class="topnav-ask">Ask</a>
+        <a href="#assistant" class="topnav-ask">Ask the town</a>
       </nav>
     </div>
   </header>
 
   <section class="hero" id="top" aria-labelledby="town-title">
-    <div class="hero-sky">
-      <div class="wrap hero-row">
-      <div class="hero-copy">
-        <p class="eyebrow">${h(town.kind)} · ${Html.number(town.population)} people · ${h(TownRender.shortTrip(town.fromTokyo))}</p>
-        <h1 id="town-title">${h(town.name)} <span lang="ja">${h(town.nameJa)}</span></h1>
-        <p class="tagline">${h(town.tagline)}</p>
-        <div class="hero-actions">
-          <a class="button" href="#houses">See the houses</a>
-          <a class="button ghost" href="#estimate">Work out my support</a>
-        </div>
-      </div>
-${TownRender.glance(town)}
+    <img class="hero-scene" src="img/hero.svg" alt="${h(TownRender.heroAlt(town))}" width="2400" height="1200">
+    <p class="hero-band" lang="ja" aria-hidden="true">${h(town.nameJa)}</p>
+    <h1 id="town-title">${h(town.name)}</h1>
+    <div class="hero-note">
+      <p class="tagline">${h(town.tagline)}</p>
+      <p class="hero-facts">${h(town.kind)} · ${Html.number(town.population)} people · ${h(TownRender.shortTrip(town.fromTokyo))}</p>
+      <div class="hero-actions">
+        <a class="button" href="#houses">See the houses</a>
+        <a class="button ghost" href="#estimate">Work out my support</a>
       </div>
     </div>
-    <div class="hero-land">
-      <img src="img/hero.svg" alt="${h(TownRender.heroAlt(town))}" width="1600" height="360">
-    </div>
-    <div class="deck" aria-hidden="true"></div>
   </section>
-
-  <nav class="wrap steps" aria-label="How moving here works">
-    <ol>
-      <li><a href="#houses"><span class="step-num">1</span><span><strong>Look at houses</strong><small>${available} for sale now</small></span></a></li>
-      <li><a href="#estimate"><span class="step-num">2</span><span><strong>Check your support</strong><small>Our rules, run in your browser</small></span></a></li>
-      <li><a href="#desk"><span class="step-num">3</span><span><strong>Talk to the desk</strong><small>Reply within ${town.desk.replyDays} working days</small></span></a></li>
-      <li><a href="#life"><span class="step-num">4</span><span><strong>Come and stay</strong><small>Try a week before you decide</small></span></a></li>
-    </ol>
-  </nav>
+${TownRender.glance(town)}
 
   <main>
-    <section class="section wrap" id="houses" aria-labelledby="houses-title">
+    <section class="houses" id="houses" aria-labelledby="houses-title">
       <div class="section-head">
-        <p class="eyebrow">Akiya bank <span lang="ja">空き家バンク</span></p>
-        <h2 id="houses-title">Empty houses for sale</h2>
+        <h2 id="houses-title">Empty houses for&nbsp;sale</h2>
+        <p class="section-ja" lang="ja">空き家バンク</p>
         <p class="lead">Asking prices from the owners. Repair costs are the town's estimate after an inspection. You can ask about any house without registering.</p>
       </div>
       <div class="house-grid">
@@ -130,13 +114,13 @@ ${town.houses.map((house) => TownRender.houseCard(town, house)).join("\n")}
       </div>
     </section>
 
-    <section class="section wrap" id="support" aria-labelledby="support-title">
+    <section class="support" id="support" aria-labelledby="support-title">
       <div class="section-head">
-        <p class="eyebrow">Relocation support <span lang="ja">移住支援</span></p>
-        <h2 id="support-title">What the town gives people who move here</h2>
+        <h2 id="support-title">We pay you to&nbsp;move&nbsp;in.</h2>
+        <p class="section-ja" lang="ja">移住支援</p>
         <p class="lead">These are the town's rules as published. The same rules are in <a href="js/town-data.js">js/town-data.js</a>, so this page, our assistant and any site you trust can run them for you.</p>
       </div>
-      <div class="card table-wrap rules-card">
+      <div class="table-wrap rules-card">
         <table class="rules">
           <thead>
             <tr><th scope="col">Programme</th><th scope="col">How much</th><th scope="col">Who can get it</th><th scope="col">What you agree to</th></tr>
@@ -154,10 +138,9 @@ ${town.benefits.map((benefit) => `          <li>${h(benefit)}</li>`).join("\n")}
       </div>
     </section>
 
-    <section class="section wrap" id="estimate" aria-labelledby="estimate-title">
+    <section class="estimate" id="estimate" aria-labelledby="estimate-title">
       <div class="section-head">
-        <p class="eyebrow">Your estimate</p>
-        <h2 id="estimate-title">Work out your support</h2>
+        <h2 id="estimate-title">What would you&nbsp;get?</h2>
         <p class="lead">Answer five questions. The town's rules run here, in your browser. Nothing you type leaves this page.</p>
       </div>
       <div class="estimate-layout">
@@ -203,21 +186,21 @@ ${town.houses.map((house) => `              <option value="${h(house.id)}">${h(h
       </div>
     </section>
 
-    <section class="section wrap" id="life" aria-labelledby="life-title">
+    <section class="life" id="life" aria-labelledby="life-title">
       <div class="section-head">
-        <p class="eyebrow">Life here <span lang="ja">${h(town.kindJa)}のくらし</span></p>
-        <h2 id="life-title">What daily life is like</h2>
+        <h2 id="life-title">A normal week here</h2>
+        <p class="section-ja" lang="ja">${h(town.kindJa)}のくらし</p>
       </div>
       <div class="life-grid">
 ${town.life.map((item) => `        <article class="life-card"><h3>${h(item.title)}</h3><p>${h(item.text)}</p></article>`).join("\n")}
       </div>
     </section>
 
-    <section class="section wrap" id="desk" aria-labelledby="desk-title">
+    <section class="desk" id="desk" aria-labelledby="desk-title">
       <div class="section-head">
-        <p class="eyebrow">${h(town.desk.name)} <span lang="ja">${h(town.desk.nameJa)}</span></p>
-        <h2 id="desk-title">Talk to the desk</h2>
-        <p class="lead">${h(town.desk.where)}. ${h(town.desk.hours)}. ${h(town.desk.languages)} We reply within ${town.desk.replyDays} working days.</p>
+        <h2 id="desk-title">Talk to the&nbsp;desk</h2>
+        <p class="section-ja" lang="ja">${h(town.desk.nameJa)}</p>
+        <p class="lead">${h(town.desk.name)}, ${h(town.desk.where)}. ${h(town.desk.hours)}. ${h(town.desk.languages)} We reply within ${town.desk.replyDays} working days.</p>
       </div>
       <div class="desk-layout">
         <form id="desk-form" class="card desk-form" novalidate>
@@ -283,12 +266,13 @@ ${town.desk.formats.map((format, index) => `              <label><input type="ra
       </div>
     </section>
 
-    <section class="section wrap" aria-labelledby="assistant-heading">
-      <div id="assistant" class="assistant card assistant-card">
-        <p class="eyebrow">Assistant</p>
+    <section class="talk" id="assistant" aria-labelledby="assistant-heading">
+      <div class="talk-intro">
         <h2 id="assistant-heading">Ask ${h(town.name)}</h2>
-        <p>Tell it about your household. It finds houses that fit, works out your support with the town's rules, and fills in the desk form for you. It never asks for your name.</p>
-        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p class="talk-lead">Tell it about your household. It finds houses that fit, works out your support with the town's rules, and fills in the desk form for you. It never asks for your name.</p>
+        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings. You confirm anything that cannot be undone before it happens.</p>
+      </div>
+      <div class="assistant assistant-card">
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -303,7 +287,7 @@ ${town.desk.formats.map((format, index) => `              <label><input type="ra
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-row">
+    <div class="footer-row">
       <div>
         <p class="footer-name">${h(town.name)} <span lang="ja">${h(town.nameJa)}</span></p>
         <p class="fineprint">A fictional town, made to show how a real one could publish its akiya bank and its support rules as an agentic site. Its people, houses and prices are invented. Its rules are modelled on Japan's relocation support for 2026, which differs from town to town.</p>
@@ -322,28 +306,25 @@ ${town.desk.formats.map((format, index) => `              <label><input type="ra
   }
 
   /**
-   * The hero's card of key numbers: houses for sale and the main support.
+   * The band of key numbers under the hero: houses for sale and the main support.
    *
    * :param town: The town's data.
-   * :return: The card's HTML.
+   * :return: The band's HTML.
    */
   static glance(town) {
     const h = Html.escape;
     const forSale = town.houses.filter((house) => house.status === "available");
     const cheapest = Math.min(...forSale.map((house) => house.priceYen));
-    const rows = [[`${forSale.length} houses for sale`, cheapest === 0 ? "one is free" : `from ${Html.yenShort(cheapest)}`]];
+    const facts = [[`${forSale.length} houses`, "Akiya bank", cheapest === 0 ? "for sale, and one is free" : `for sale from ${Html.yenShort(cheapest)}`]];
     const household = town.programs.filter((program) => program.scope === "household").slice(0, 2);
     const house = town.programs.filter((program) => program.scope === "house").slice(-1);
     for (const program of [...household, ...house]) {
-      rows.push([program.name, SupportWords.short(program.amount)]);
+      const { big, small } = SupportWords.headline(program.amount);
+      facts.push([big, program.name, small]);
     }
-    rows.push(["The desk replies in", `${town.desk.replyDays} working days`]);
-    return `      <aside class="glance" aria-label="At a glance">
-        <p class="eyebrow">At a glance</p>
-        <dl>
-${rows.map(([label, value]) => `          <div><dt>${h(label)}</dt><dd class="num">${h(value)}</dd></div>`).join("\n")}
-        </dl>
-      </aside>`;
+    return `  <dl class="glance" aria-label="At a glance">
+${facts.map(([big, name, small]) => `    <div><dt><b>${h(name)}</b> ${h(small)}</dt><dd class="num">${h(big)}</dd></div>`).join("\n")}
+  </dl>`;
   }
 
   /**
@@ -368,11 +349,11 @@ ${rows.map(([label, value]) => `          <div><dt>${h(label)}</dt><dd class="nu
           </div>
           <div class="house-body">
             <h3>${h(house.title)}</h3>
+            <p class="house-total"><strong class="num">${Html.yenShort(total)}</strong> to buy and repair</p>
             <p class="house-meta">Built ${house.built} · ${h(house.layout)} · ${house.floorM2} m² house · ${house.landM2} m² land</p>
             <dl class="house-money">
               <div><dt>Price</dt><dd class="num">${Html.yen(house.priceYen)}</dd></div>
               <div><dt>Repairs</dt><dd class="num">${Html.yen(house.repairsYen)}</dd></div>
-              <div class="total"><dt>Total</dt><dd class="num">${Html.yen(total)}</dd></div>
             </dl>
             <p class="house-repairs">${h(house.repairsNote)}</p>
             <dl class="house-distances">

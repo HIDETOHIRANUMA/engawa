@@ -50,7 +50,7 @@ export class Html {
       return `¥${Number((value / 1000000).toFixed(1))}M`;
     }
     if (value >= 1000) {
-      return `¥${Math.round(value / 1000)}k`;
+      return `¥${Math.round(value / 1000)}K`;
     }
     return `¥${value}`;
   }

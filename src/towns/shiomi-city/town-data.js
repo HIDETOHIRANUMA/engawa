@@ -19,10 +19,12 @@ export const TOWN = {
   population: 41000,
   fromTokyo: "2 h from Tokyo by limited express",
   theme: {
-    accent: "#1F6396",
-    accentDark: "#174B73",
-    tint: "#E8F1F8",
-    sky: "#DCEBF6",
+    accent: "#0A5FCB",
+    accentDark: "#083F8A",
+    tint: "#E1F1FF",
+    sky: "#55C3F2",
+    // Where the picture is cut on a phone, so the sun stays in view.
+    heroFocus: "72%",
   },
   desk: {
     name: "Shiomi Move-In Desk",
@@ -165,7 +167,7 @@ export const TOWN = {
       features: ["sea_view", "parking"],
       hazards: [],
       status: "available",
-      look: { style: "two-storey", roof: "#3E5A73", wall: "#F2EDE4", trim: "#5F6F7A", extras: ["sea"] },
+      look: { style: "two-storey", roof: "#23408A", wall: "#FFFFFF", trim: "#4A2A18", extras: ["sea"] },
     },
     {
       id: "SM-05",
@@ -186,7 +188,7 @@ export const TOWN = {
       hazards: ["tsunami_flood"],
       hazardNote: "Inside the tsunami flood zone (up to 2 m on the city's hazard map).",
       status: "available",
-      look: { style: "machiya", roof: "#4A4F57", wall: "#E9E1D2", trim: "#6A4B37", extras: ["sea"] },
+      look: { style: "machiya", roof: "#D9381A", wall: "#FFE9C7", trim: "#4A2A18", extras: ["sea"] },
     },
     {
       id: "SM-08",
@@ -206,7 +208,7 @@ export const TOWN = {
       features: ["parking", "garden"],
       hazards: [],
       status: "available",
-      look: { style: "modern", roof: "#43505C", wall: "#F4F0E8", trim: "#707070", extras: ["garden"] },
+      look: { style: "modern", roof: "#0E7C6B", wall: "#FFF6E2", trim: "#4A2A18", extras: ["garden"] },
     },
     {
       id: "SM-09",
@@ -226,7 +228,7 @@ export const TOWN = {
       features: ["garden", "parking"],
       hazards: [],
       status: "available",
-      look: { style: "two-storey", roof: "#5A6670", wall: "#EEE4D3", trim: "#7A5A40", extras: ["garden"] },
+      look: { style: "two-storey", roof: "#3D4A63", wall: "#FFFFFF", trim: "#4A2A18", extras: ["garden"] },
     },
     {
       id: "SM-12",
@@ -247,7 +249,7 @@ export const TOWN = {
       hazards: ["tsunami_flood"],
       hazardNote: "Inside the tsunami flood zone (up to 1 m on the city's hazard map).",
       status: "available",
-      look: { style: "one-storey", roof: "#4E555C", wall: "#ECE4D6", trim: "#6E5038", extras: [] },
+      look: { style: "one-storey", roof: "#23408A", wall: "#FFE9C7", trim: "#4A2A18", extras: [] },
     },
     {
       id: "SM-15",
@@ -267,7 +269,7 @@ export const TOWN = {
       features: ["parking", "sea_view"],
       hazards: [],
       status: "under_negotiation",
-      look: { style: "modern", roof: "#365169", wall: "#F6F3EE", trim: "#6C7782", extras: ["sea"] },
+      look: { style: "modern", roof: "#D9381A", wall: "#FFF6E2", trim: "#4A2A18", extras: ["sea"] },
     },
   ],
 };

@@ -12,10 +12,11 @@ export const TOWNS = [
     "population": 3900,
     "fromTokyo": "2 h 40 min from Tokyo Station by Shinkansen, local train and bus",
     "theme": {
-      "accent": "#2E7A4E",
-      "accentDark": "#215C3A",
-      "tint": "#EAF4EC",
-      "sky": "#DDEFE6"
+      "accent": "#0B7A4B",
+      "accentDark": "#075836",
+      "tint": "#E3F8E6",
+      "sky": "#7FDCAB",
+      "heroFocus": "72%"
     },
     "deskName": "Kiriyama Relocation Desk",
     "site": "https://kiriyama-town-demo.github.io/",
@@ -34,10 +35,11 @@ export const TOWNS = [
     "population": 41000,
     "fromTokyo": "2 h from Tokyo by limited express",
     "theme": {
-      "accent": "#1F6396",
-      "accentDark": "#174B73",
-      "tint": "#E8F1F8",
-      "sky": "#DCEBF6"
+      "accent": "#0A5FCB",
+      "accentDark": "#083F8A",
+      "tint": "#E1F1FF",
+      "sky": "#55C3F2",
+      "heroFocus": "72%"
     },
     "deskName": "Shiomi Move-In Desk",
     "site": "https://shiomi-city-demo.github.io/",
@@ -56,10 +58,11 @@ export const TOWNS = [
     "population": 1200,
     "fromTokyo": "3 h 30 min from Tokyo by Shinkansen and village bus",
     "theme": {
-      "accent": "#3B5B8C",
-      "accentDark": "#2C466D",
-      "tint": "#EBF0F8",
-      "sky": "#E3EAF4"
+      "accent": "#4149CC",
+      "accentDark": "#2A2F9A",
+      "tint": "#E9ECFF",
+      "sky": "#97A4F6",
+      "heroFocus": "49%"
     },
     "deskName": "Yukino Village Living Desk",
     "site": "https://yukino-village-demo.github.io/",

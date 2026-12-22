@@ -1,5 +1,7 @@
 # Engawa (縁側): ask a town before you give it your name
 
+![Engawa's first screen: a family and a cat sit on a wooden veranda and look at a mountain town, a harbour city and a snow village under a big red sun](tools/readme/engawa.jpg)
+
 Japan has 9.0 million empty houses, 13.8% of all its homes, and 1,134 of its 1,788 local
 governments list some of them on the national akiya bank. A family in Tokyo that wants
 to move faces two walls. Each town's akiya bank asks for a name, an address and a phone
@@ -52,11 +54,12 @@ Without an AI key:
    years, work plan, budget and needs. Never a name, email, phone, address or employer.
 3. Select **Ask the three towns**. Each town's bridge loads from the town's own site in
    a hidden frame, and the town's own code searches its houses and works out its support
-   for this household. The cards and the table show what you would pay for the best
-   house after support, the main condition, and what you would agree to, such as staying
-   five years or repaying the grant.
+   for this household. When a town has answered, its paper doors slide open. The bars and
+   the table show what you would pay for the best house after support, the main
+   condition, and what you would agree to, such as staying five years or repaying the
+   grant.
 
-With an AI key, under **Ask Engawa**:
+With an AI key, under **Or just say it**:
 
 1. Open **⚙ AI model settings**, paste your own [Otari](https://otari.ai) API key and
    select **Save and start**, or use **Connect with Otari** or **Connect with
@@ -243,12 +246,12 @@ origin.
   `js/` the house search, support rules, guide, desk forms and inbox, and `bridge/` the
   reads it shares and the desk window.
 - `src/towns/<town>/town-data.js`: everything about one town.
-- `src/shared/`: styles, the Archivo and Noto Sans JP fonts (subset) with their licences,
-  and number formatting.
+- `src/shared/`: styles, the Archivo, Noto Sans JP and Dela Gothic One fonts (subset) with
+  their licences, and number formatting.
 - `src/tests/`: the sites' tests and the stand-ins for the DOM and the model.
 - `tests/`: the rules tests.
-- `tools/`: the build, the pictures (drawn as SVG by code), the local server, the font
-  subsetter and the tests above.
+- `tools/`: the build, the pictures (drawn as SVG by `art.mjs` and `print/`), the local
+  server, the font subsetter and the tests above.
 
 Each built site also holds `agent-manifest.json`, `links.json`, `agent-mcp.json`,
 `.well-known/`, the generated `.network.json`, the `bridge/` page and `runtime/`, the

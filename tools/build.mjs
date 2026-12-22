@@ -17,7 +17,9 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { TownRender } from "./render-town.mjs";
-import { houseSvg, landscapeSvg, crestSvg, engawaMarkSvg, panoramaSvg } from "./art.mjs";
+import { houseSvg, crestSvg, engawaMarkSvg } from "./art.mjs";
+import { emptyHouses, movingParts, tallScene, viewLayers, wideScene } from "./print/scenes.mjs";
+import { catPicture, familyPicture, veranda } from "./print/veranda.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "src");
@@ -137,7 +139,7 @@ class SiteBuild {
     writeFileSync(join(dir, "bridge", "consult-window.js"), consult.replaceAll("__ENGAWA_ORIGIN__", this.hub.origin));
     writeFileSync(join(dir, "styles.css"), SiteBuild.styles(town.theme, ["base.css", "layout.css"], join(SRC, "town-kit", "town.css")));
     writeFileSync(join(dir, "favicon.svg"), crestSvg(town));
-    writeFileSync(join(dir, "img", "hero.svg"), landscapeSvg(town.landscape, 1600, 360, town.name));
+    writeFileSync(join(dir, "img", "hero.svg"), wideScene(town.landscape));
     for (const house of town.houses) {
       writeFileSync(join(dir, "img", `house-${house.id}.svg`), houseSvg(house, town.landscape));
     }
@@ -196,12 +198,17 @@ class SiteBuild {
     cpSync(join(SRC, "hub", "bridge", "bridge-actions.js"), join(dir, "bridge", "bridge-actions.js"));
     const directory = towns.map((town) => SiteBuild.directoryEntry(town, this.townUrl(town)));
     writeFileSync(join(dir, "js", "town-directory.js"), SiteBuild.directoryModule(directory));
-    writeFileSync(join(dir, "styles.css"), SiteBuild.styles({ accent: "#B4532A", accentDark: "#8E3F1E", tint: "#FBEFE6", sky: "#D8ECF6" }, ["base.css", "layout.css"], join(SRC, "hub", "hub.css")));
+    writeFileSync(join(dir, "styles.css"), SiteBuild.styles({ accent: "#D42A05", accentDark: "#A82000", tint: "#FFE9DF", sky: "#7FD4F2" }, ["base.css", "layout.css"], join(SRC, "hub", "hub.css")));
     writeFileSync(join(dir, "favicon.svg"), engawaMarkSvg());
-    writeFileSync(join(dir, "img", "panorama.svg"), panoramaSvg(1600, 560));
+    for (const [name, picture] of Object.entries({ ...viewLayers(), veranda: veranda() })) {
+      writeFileSync(join(dir, "img", `view-${name}.svg`), picture);
+    }
+    for (const [name, picture] of Object.entries({ ...movingParts(), houses: emptyHouses(), cat: catPicture(), family: familyPicture() })) {
+      writeFileSync(join(dir, "img", `${name}.svg`), picture);
+    }
     for (const town of towns) {
-      writeFileSync(join(dir, "img", `crest-${town.id}.svg`), crestSvg(town));
-      writeFileSync(join(dir, "img", `town-${town.id}.svg`), landscapeSvg(town.landscape, 1600, 360, town.name));
+      writeFileSync(join(dir, "img", `tall-${town.id}.svg`), tallScene(town.landscape));
+      writeFileSync(join(dir, "img", `wide-${town.id}.svg`), wideScene(town.landscape));
     }
     const page = HubRender.page(directory, { kit: this.kitUrl });
     const townOrigins = [...new Set(directory.map((entry) => new URL(entry.site).origin))];
@@ -278,13 +285,13 @@ export const TOWNS = ${JSON.stringify(directory, null, 2)};
   /**
    * Put a site's colours in front of the shared and site stylesheets.
    *
-   * :param theme: accent, accentDark, tint and sky.
+   * :param theme: accent, accentDark, tint and sky, and for a town heroFocus.
    * :param shared: The shared stylesheets' names in src/shared.
    * :param own: The site's own stylesheet.
    * :return: The whole stylesheet.
    */
   static styles(theme, shared, own) {
-    const vars = `:root {\n  --accent: ${theme.accent};\n  --accent-dark: ${theme.accentDark};\n  --tint: ${theme.tint};\n  --sky: ${theme.sky};\n}\n\n`;
+    const vars = `:root {\n  --accent: ${theme.accent};\n  --accent-dark: ${theme.accentDark};\n  --tint: ${theme.tint};\n  --sky: ${theme.sky};\n${theme.heroFocus ? `  --hero-focus: ${theme.heroFocus};\n` : ""}}\n\n`;
     const parts = shared.map((name) => readFileSync(join(SRC, "shared", name), "utf8"));
     return vars + parts.join("\n") + "\n" + readFileSync(own, "utf8");
   }
@@ -439,7 +446,7 @@ export const TOWNS = ${JSON.stringify(directory, null, 2)};
         available: false,
         reason: "This is a static bundle; a public MCP facade requires an application host.",
       },
-      theme: { primary: "#B4532A" },
+      theme: { primary: "#D42A05" },
       linking: {
         protocol: "nsdeploy-link/v1",
         exports: [{ network: "engawa", front_man: "engawa_guide", aliases: ["engawa", "engawa_guide"], url: "engawa" }],
