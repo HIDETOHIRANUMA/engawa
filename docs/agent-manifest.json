@@ -1,0 +1,85 @@
+{
+  "brand": "Engawa",
+  "networks": [
+    {
+      "name": "engawa",
+      "front_man": "engawa_guide",
+      "hocon": "./engawa.network.json",
+      "description": "Engawa compares Japan's towns for your household before you give any of them your name: each town's own assistant answers from its own published rules.",
+      "tags": [
+        "agentified-website",
+        "akiya",
+        "relocation",
+        "japan",
+        "privacy"
+      ],
+      "sample_queries": [
+        "We are 2 adults with children aged 3 and 7, 6 years in Tokyo's 23 wards, and one of us will take a local job. Compare the towns for us.",
+        "Which town gives us the most support if we keep our jobs and work remotely?",
+        "Ask Kiriyama Town to open a desk request for an online viewing of its best house for us.",
+        "Can you apply for the relocation grant for us?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://kiriyama-town-demo.github.io",
+    "https://shiomi-city-demo.github.io",
+    "https://yukino-village-demo.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Engawa calls only the town sites in allowed_peers, each time after the visitor agrees on a card that shows the request. Towns get the household's facts in that request, never names or contacts."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "engawa",
+    "front_man": "engawa_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#B4532A"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "engawa",
+        "front_man": "engawa_guide",
+        "aliases": [
+          "engawa",
+          "engawa_guide"
+        ],
+        "url": "engawa"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_household",
+      "set_household",
+      "list_towns"
+    ]
+  }
+}

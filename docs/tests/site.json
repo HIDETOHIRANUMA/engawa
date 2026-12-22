@@ -1,0 +1,27 @@
+{
+  "network": "engawa",
+  "page": "https://hidetohiranuma.github.io/engawa/",
+  "towns": [
+    {
+      "id": "kiriyama-town",
+      "name": "Kiriyama Town",
+      "network": "https://kiriyama-town-demo.github.io/kiriyama_akiya_desk",
+      "tool": "kiriyama_akiya_desk",
+      "origin": "https://kiriyama-town-demo.github.io"
+    },
+    {
+      "id": "shiomi-city",
+      "name": "Shiomi City",
+      "network": "https://shiomi-city-demo.github.io/shiomi_akiya_desk",
+      "tool": "shiomi_akiya_desk",
+      "origin": "https://shiomi-city-demo.github.io"
+    },
+    {
+      "id": "yukino-village",
+      "name": "Yukino Village",
+      "network": "https://yukino-village-demo.github.io/yukino_akiya_desk",
+      "tool": "yukino_akiya_desk",
+      "origin": "https://yukino-village-demo.github.io"
+    }
+  ]
+}

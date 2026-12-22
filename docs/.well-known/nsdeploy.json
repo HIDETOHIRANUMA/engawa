@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "engawa",
+      "front_man": "engawa_guide",
+      "aliases": [
+        "engawa",
+        "engawa_guide"
+      ],
+      "url": "engawa"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
