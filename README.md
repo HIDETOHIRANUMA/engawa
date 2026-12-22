@@ -31,6 +31,15 @@ spec: each site publishes an `agent-manifest.json` and a `.network.json` agent n
 runs it in the visitor's browser with the spec's runtime, and shares actions with other
 sites through an action bridge.
 
+## Live
+
+- Engawa: https://hidetohiranuma.github.io/engawa/
+- The demo towns: https://kiriyama-town-demo.github.io/, https://shiomi-city-demo.github.io/
+  and https://yukino-village-demo.github.io/
+
+`docs/` holds the built Engawa site that GitHub Pages serves. Each town's built site is in
+a repository of its own, `<town>.github.io`.
+
 ## Try it
 
 Without an AI key:
