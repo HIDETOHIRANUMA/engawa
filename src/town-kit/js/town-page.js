@@ -235,7 +235,8 @@ export class TownPage {
     }
     box.append(total);
     for (const change of result.ifWorkPlanChanges) {
-      box.append(Format.element("p", `If ${change.meaning}: ${change.changeYen > 0 ? "+" : ""}${Format.yenFull(change.changeYen)} in household support.`, "what-if"));
+      const difference = `${Format.yenFull(Math.abs(change.changeYen))} ${change.changeYen > 0 ? "more" : "less"}`;
+      box.append(Format.element("p", `If ${change.meaning}: ${Format.yenFull(change.likelyTotalYen)} in household support (${difference}).`, "what-if"));
     }
     box.append(Format.element("p", "Worked out in this browser by the town's published rules. Nothing you typed was sent anywhere.", "fineprint"));
   }

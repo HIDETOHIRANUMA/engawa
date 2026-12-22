@@ -96,7 +96,7 @@ export class TownRender {
         <h1 id="town-title">${h(town.name)} <span lang="ja">${h(town.nameJa)}</span></h1>
         <p class="tagline">${h(town.tagline)}</p>
         <div class="hero-actions">
-          <a class="button" href="#houses">See the ${town.houses.length} houses</a>
+          <a class="button" href="#houses">See the houses</a>
           <a class="button ghost" href="#estimate">Work out my support</a>
         </div>
       </div>
