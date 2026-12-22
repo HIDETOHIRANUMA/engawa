@@ -110,17 +110,19 @@ gives a town no more than the line it shows you.
 
 Engawa's envoy can call three partner networks, each at most once per message:
 
-- Kiriyama Town at `<towns>/kiriyama-town/akiya_desk`;
-- Shiomi City at `<towns>/shiomi-city/akiya_desk`;
-- Yukino Village at `<towns>/yukino-village/akiya_desk`.
+- Kiriyama Town at `<kiriyama>/kiriyama_akiya_desk`;
+- Shiomi City at `<shiomi>/shiomi_akiya_desk`;
+- Yukino Village at `<yukino>/yukino_akiya_desk`.
 
-`<towns>` is the address the towns are built for (see "Run it"). Before anything is sent,
+`<kiriyama>` and the others are the towns' own addresses, each on its own origin (see "Run
+it"). Before anything is sent,
 a card shows the town's name, its host, a token estimate and the first 140 characters of
 the request, and asks you to agree. Treat the request as sent to the town: its assistant
 reads it. Engawa's rules tell the envoy to send only the line the page shows, and never
 names, emails, phone numbers or booking codes. The runtime does not filter the request,
 so check it on the card. **Always allow** skips the card for every partner on that host
-until you reload the page. The three demo towns share one host.
+until you reload the page. Each demo town has its own host, so it skips the card for that
+town only.
 
 After you agree, the town's network runs in this browser, on your key and router, and
 costs more than the card's token estimate. It gets only the actions the town's bridge
@@ -128,8 +130,8 @@ shares: its guide, house search and support estimate with every site, and the de
 request with Engawa only. If you decline, nothing is sent to the town, and the assistant
 says so.
 
-Other agent sites can call Engawa's network at `<hub>/engawa`, and each town's at
-`<towns>/<town>/akiya_desk`. A calling site's visitor also gets a card for each partner
+Other agent sites can call Engawa's network at `<hub>/engawa`, and each town's at the
+addresses above. A calling site's visitor also gets a card for each partner
 this network asks. Engawa's bridge shares one read, the list of towns, so a caller's
 assistant points to Engawa's page for the household form. The towns share the reads
 above with every site.
@@ -137,7 +139,8 @@ above with every site.
 ## For towns
 
 Copy `src/towns/kiriyama-town/` to a new folder, change `town-data.js`, add the folder's
-name to `TOWN_IDS` in `tools/build.mjs`, and build. The result is a static site: no
+name to `TOWN_IDS` in `tools/build.mjs`, and build with the town's own address
+(`--town <folder>=<URL>`). The result is a static site: no
 server, no database and no AI bill for the town, since each visitor's assistant runs on
 the visitor's own key. A real town would send the desk form to its own office in
 `ConsultStore.submit()` instead of the demo inbox.
@@ -169,15 +172,16 @@ node tools/build.mjs
 node tools/serve.mjs
 ```
 
-Open Engawa at http://127.0.0.1:8080/. The towns are at
-http://localhost:8081/kiriyama-town/ and the two others. The sites use two host names on
-purpose: the browser treats them as different sites, as Engawa and a real town would be,
-so the consent cards appear and each site keeps its own saved key.
+Open Engawa at http://127.0.0.1:8080/. The towns are at http://localhost:8081/ (Kiriyama),
+http://localhost:8082/ (Shiomi) and http://localhost:8083/ (Yukino). Every site has its own
+origin on purpose, as Engawa and real towns would: the browser keeps them apart, the
+consent cards appear, and the runtime tells the partners apart by host.
 
-To build for other addresses:
+To build for other addresses, give Engawa's address and each town's, with `{id}` for the
+town's folder name or one `--town` for each town:
 
 ```shell
-node tools/build.mjs --hub https://example.org/engawa/ --towns https://towns.example.net/ --kit https://github.com/<you>/engawa --out dist/site
+node tools/build.mjs --hub https://example.org/engawa/ --towns https://{id}-demo.github.io/ --kit https://github.com/<you>/engawa --out dist/site
 ```
 
 ## Tests
@@ -210,10 +214,11 @@ node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-o
 
 ## Hosting
 
-Host Engawa and the towns on two different origins, such as two GitHub Pages sites under
-different accounts or organizations, and build with those addresses. On GitHub Pages,
-keep the `.nojekyll` file the build writes, or the `.well-known` folders are not
-published. GitHub Pages sends `Access-Control-Allow-Origin: *` on every file, which the
+Host Engawa and each town on its own origin, such as four GitHub Pages sites under
+different accounts or organizations, and build with those addresses. The runtime keys a
+partner by its host: its name on the consent card and in the list of agents at work, and
+**Always allow**. On GitHub Pages, keep the `.nojekyll` file the build writes, or the
+`.well-known` folders are not published. GitHub Pages sends `Access-Control-Allow-Origin: *` on every file, which the
 public files need. The networks use no coded tools, so `runtime/sandbox-worker.js` needs
 no special header. Use HTTPS: the visitor's key is stored in the browser for the site's
 origin.
@@ -224,7 +229,8 @@ origin.
   household and town-list actions, `js/` the page (household form, the line a town sees,
   the asker that runs the towns' bridges, the comparison) and `bridge/` the read it
   shares.
-- `src/town-kit/`: one site for any town. `akiya_desk.hocon` is the town's network,
+- `src/town-kit/`: one site for any town. `akiya_desk.hocon` is the town's network, built
+  as `<town>_akiya_desk` for each town,
   `js/` the house search, support rules, guide, desk forms and inbox, and `bridge/` the
   reads it shares and the desk window.
 - `src/towns/<town>/town-data.js`: everything about one town.

@@ -64,7 +64,8 @@ class ScriptedRouter {
         const requestText = JSON.parse(results[0]).result.requestText;
         const partners = tools.filter((name) => !name.startsWith("website_") && name !== "render_cruse");
         if (/desk request/i.test(user)) {
-          return { tools: [["kiriyama_town_akiya_desk", { request: "Open a desk request: online viewing of KR-18, for 2 adults, children 3 & 7." }]] };
+          const kiriyama = partners.find((name) => name.startsWith("kiriyama"));
+          return { tools: [[kiriyama, { request: "Open a desk request: online viewing of KR-18, for 2 adults, children 3 & 7." }]] };
         }
         return { tools: partners.map((name) => [name, { request: requestText }]) };
       }
@@ -162,9 +163,13 @@ class ChatEndToEnd {
         problems.push(`console: ${message.text()}`);
       }
     });
+    // The towns' addresses, from the facts Engawa's build wrote for its tests.
+    const site = await (await fetch(new URL("tests/site.json", HUB))).json();
+    const townOrigins = site.towns.map((entry) => entry.origin);
+    const kiriyama = site.towns.find((entry) => entry.id === "kiriyama-town");
     const townRequests = [];
     page.on("request", (request) => {
-      if (request.url().includes("localhost:8081")) {
+      if (townOrigins.some((origin) => request.url().startsWith(origin))) {
         townRequests.push(request.url());
       }
     });
@@ -208,7 +213,7 @@ class ChatEndToEnd {
 
     // 3. The town's own page now lists the request in its demo inbox.
     const town = await context.newPage();
-    await town.goto(new URL("http://localhost:8081/kiriyama-town/#desk").href, { waitUntil: "networkidle" });
+    await town.goto(new URL("#desk", new URL(".", kiriyama.network)).href, { waitUntil: "networkidle" });
     const inbox = await town.textContent("#desk-inbox-list");
     await town.screenshot({ path: join(SHOTS, "e2e_town_inbox.png"), fullPage: false });
     console.log(`Town inbox: ${inbox.replace(/\s+/g, " ").slice(0, 300)}`);

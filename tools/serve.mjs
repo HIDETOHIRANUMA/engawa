@@ -3,10 +3,10 @@
 //
 //   node tools/serve.mjs [build folder]
 //
-// Engawa is served at http://127.0.0.1:8080/ and the towns under http://localhost:8081/,
-// as tools/build.mjs builds them by default.
+// Engawa is served at http://127.0.0.1:8080/ and each town at the port its build names
+// (http://localhost:8081/, :8082/ and :8083/ by default), as tools/build.mjs builds them.
 import { createServer } from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -89,4 +89,16 @@ class PagesServer {
 
 const build = process.argv[2] || join(ROOT, "dist", "local");
 new PagesServer(join(build, "hub"), "127.0.0.1", 8080).start();
-new PagesServer(join(build, "towns"), "127.0.0.1", 8081).start();
+// Each town's own address, from the facts its build wrote for its tests. A town built
+// into a folder of a shared address, such as http://localhost:8081/kiriyama-town/, is
+// served with the others from the towns folder.
+const towns = join(build, "towns");
+const ports = new Map();
+for (const entry of readdirSync(towns, { withFileTypes: true }).filter((item) => item.isDirectory())) {
+  const page = new URL(JSON.parse(readFileSync(join(towns, entry.name, "tests", "site.json"), "utf8")).page);
+  const folder = page.pathname === "/" ? join(towns, entry.name) : towns;
+  ports.set(Number(page.port || 80), folder);
+}
+for (const [port, folder] of ports) {
+  new PagesServer(folder, "127.0.0.1", port).start();
+}

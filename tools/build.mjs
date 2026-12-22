@@ -1,14 +1,17 @@
 // Builds Engawa and its demo towns as static agentic sites.
 //
-//   node tools/build.mjs [--hub URL] [--towns URL] [--out FOLDER] [--skill SKILL_DIR]
+//   node tools/build.mjs [--hub URL] [--towns URL] [--town ID=URL ...] [--kit URL]
+//                        [--out FOLDER] [--skill SKILL_DIR]
 //
-// --hub is the address Engawa is served at, and --towns the address the towns are served
-// under, one folder per town. The defaults serve both from this machine:
-//   Engawa http://127.0.0.1:8080/   towns http://localhost:8081/<town id>/
-// Two different origins, so the visitor's browser asks before Engawa's chat contacts a
-// town, as it would between real sites. SKILL_DIR is the agentify-website skill of
-// github.com/cognizant-ai-labs/agentic-web: its runtime is copied unchanged, and its
-// build_network.mjs turns each .hocon into the published .network.json.
+// --hub is the address Engawa is served at. Each town is served at its own address, on its
+// own origin, as real towns would be: the runtime tells partner sites apart by host, for
+// its consent cards and its list of agents at work. --towns gives every town's address at
+// once, with {id} for the town's id, such as https://{id}-demo.github.io/, and --town sets
+// one town's address. The defaults serve every site from this machine:
+//   Engawa http://127.0.0.1:8080/   towns http://localhost:8081/, :8082/ and :8083/
+// SKILL_DIR is the agentify-website skill of github.com/cognizant-ai-labs/agentic-web: its
+// runtime is copied unchanged, and its build_network.mjs turns each .hocon into the
+// published .network.json. --kit is where the town kit's source is published.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -29,7 +32,7 @@ class SiteBuild {
    */
   constructor(options) {
     this.hub = new URL(options.hub);
-    this.towns = new URL(options.towns);
+    this.townUrls = options.townUrls;
     this.out = options.out;
     this.skill = options.skill;
     this.kitUrl = options.kit;
@@ -53,12 +56,15 @@ class SiteBuild {
     }
     // GitHub Pages runs Jekyll unless a site's root has .nojekyll, and Jekyll leaves out
     // folders that start with a dot, such as .well-known.
-    for (const root of ["hub", "towns"]) {
+    for (const root of ["hub", "towns", ...towns.map((town) => join("towns", town.id))]) {
       if (existsSync(join(this.out, root))) {
         writeFileSync(join(this.out, root, ".nojekyll"), "");
       }
     }
-    console.log(`Built Engawa at ${this.hub.href} and ${towns.length} towns under ${this.towns.href} into ${this.out}`);
+    console.log(`Built Engawa at ${this.hub.href} into ${this.out}`);
+    for (const town of towns) {
+      console.log(`  ${town.name} at ${this.townUrl(town).href}`);
+    }
   }
 
   /**
@@ -68,7 +74,10 @@ class SiteBuild {
    * :return: The URL.
    */
   townUrl(town) {
-    return new URL(`${town.id}/`, this.towns);
+    if (!this.townUrls[town.id]) {
+      throw new Error(`No address for ${town.id}: pass --towns or --town ${town.id}=URL`);
+    }
+    return new URL(this.townUrls[town.id]);
   }
 
   /**
@@ -79,6 +88,17 @@ class SiteBuild {
    */
   static frontName(town) {
     return `${town.id.split("-")[0]}_desk`;
+  }
+
+  /**
+   * A town's network name, such as "kiriyama_akiya_desk". Each town has its own, because
+   * a calling site names its partner tool after the network URL's last part.
+   *
+   * :param town: The town's data.
+   * :return: The name.
+   */
+  static networkName(town) {
+    return `${town.id.split("-")[0]}_akiya_desk`;
   }
 
   /**
@@ -128,12 +148,13 @@ class SiteBuild {
       .replaceAll("__FRONT__", SiteBuild.frontName(town))
       .replaceAll("__REQUESTS__", `${SiteBuild.frontName(town)}_requests`)
       .replaceAll("__SAMPLE_HOUSE__", SiteBuild.sampleHouse(town));
-    writeFileSync(join(dir, "akiya_desk.hocon"), hocon);
+    const network = SiteBuild.networkName(town);
+    writeFileSync(join(dir, `${network}.hocon`), hocon);
     const sampleQueries = SiteBuild.sampleQueries(hocon);
     writeFileSync(join(dir, "agent-manifest.json"), `${JSON.stringify(SiteBuild.townManifest(town, sampleQueries), null, 2)}\n`);
-    writeFileSync(join(dir, "links.json"), `${JSON.stringify({ version: 1, networks: { akiya_desk: {} } }, null, 2)}\n`);
-    this.buildNetwork(dir, "akiya_desk");
-    SiteBuild.copyTests(dir, "town.test.mjs", { id: town.id, network: "akiya_desk", page: this.townUrl(town).href, hubOrigin: this.hub.origin });
+    writeFileSync(join(dir, "links.json"), `${JSON.stringify({ version: 1, networks: { [network]: {} } }, null, 2)}\n`);
+    this.buildNetwork(dir, network);
+    SiteBuild.copyTests(dir, "town.test.mjs", { id: town.id, network: network, page: this.townUrl(town).href, hubOrigin: this.hub.origin });
   }
 
   /**
@@ -210,7 +231,7 @@ class SiteBuild {
    * :return: The entry.
    */
   static directoryEntry(town, site) {
-    const network = new URL("akiya_desk", site).href;
+    const network = new URL(SiteBuild.networkName(town), site).href;
     return {
       id: town.id,
       name: town.name,
@@ -325,13 +346,14 @@ export const TOWNS = ${JSON.stringify(directory, null, 2)};
    */
   static townManifest(town, sampleQueries) {
     const front = SiteBuild.frontName(town);
+    const network = SiteBuild.networkName(town);
     return {
       brand: `${town.name} Desk Assistant`,
       networks: [
         {
-          name: "akiya_desk",
+          name: network,
           front_man: front,
-          hocon: "./akiya_desk.network.json",
+          hocon: `./${network}.network.json`,
           description: `${town.name}'s relocation desk, a fictional demo town: houses for sale, the town's support rules run for your household, and the desk's form.`,
           tags: ["agentified-website", "akiya", "relocation", "japan", "engawa-town-kit"],
           sample_queries: sampleQueries,
@@ -350,7 +372,7 @@ export const TOWNS = ${JSON.stringify(directory, null, 2)};
       },
       agent_mcp: {
         protocol: "nsdeploy-agent-mcp/v1",
-        network: "akiya_desk",
+        network: network,
         front_man: front,
         available: false,
         reason: "This is a static bundle; a public MCP facade requires an application host.",
@@ -358,7 +380,7 @@ export const TOWNS = ${JSON.stringify(directory, null, 2)};
       theme: { primary: town.theme.accent },
       linking: {
         protocol: "nsdeploy-link/v1",
-        exports: [{ network: "akiya_desk", front_man: front, aliases: ["akiya_desk", front], url: "akiya_desk" }],
+        exports: [{ network: network, front_man: front, aliases: [network, front], url: network }],
         imports: [],
         link_updates: { mode: "browser-local" },
       },
@@ -457,28 +479,46 @@ export const TOWNS = ${JSON.stringify(directory, null, 2)};
  * Read the command line.
  *
  * :param argv: The arguments after the script.
- * :return: The options.
+ * :return: The options, with townUrls: each town's address by its id.
  */
 function readOptions(argv) {
   const options = {
     hub: "http://127.0.0.1:8080/",
-    towns: "http://localhost:8081/",
     out: join(ROOT, "dist", "local"),
     // A clone of github.com/cognizant-ai-labs/agentic-web next to this repository.
     skill: process.env.SKILL_DIR || join(ROOT, "..", "agentic-web", "skills", "agentify-website"),
     kit: "https://github.com/cognizant-ai-labs/agentic-web",
   };
+  // Each town on its own port of this machine: its own origin, as on the web.
+  const townUrls = Object.fromEntries(TOWN_IDS.map((id, index) => [id, `http://localhost:${8081 + index}/`]));
+  const withSlash = (url) => (url.endsWith("/") ? url : `${url}/`);
   for (let index = 0; index < argv.length; index += 2) {
     const key = argv[index].replace(/^--/, "");
-    if (!(key in options)) {
+    const value = argv[index + 1];
+    if (value === undefined) {
+      throw new Error(`${argv[index]} needs a value`);
+    }
+    if (key === "towns") {
+      for (const id of TOWN_IDS) {
+        townUrls[id] = value.includes("{id}") ? withSlash(value.replaceAll("{id}", id)) : new URL(`${id}/`, withSlash(value)).href;
+      }
+    } else if (key === "town") {
+      const [id, url] = value.split(/=(.*)/s);
+      if (!TOWN_IDS.includes(id) || !url) {
+        throw new Error(`--town takes ID=URL, with ID one of ${TOWN_IDS.join(", ")}`);
+      }
+      townUrls[id] = withSlash(url);
+    } else if (key in options) {
+      options[key] = value;
+    } else {
       throw new Error(`Unknown option ${argv[index]}`);
     }
-    options[key] = argv[index + 1];
   }
-  for (const key of ["hub", "towns"]) {
-    if (!options[key].endsWith("/")) {
-      options[key] += "/";
-    }
+  options.hub = withSlash(options.hub);
+  options.townUrls = townUrls;
+  const origins = [options.hub, ...Object.values(townUrls)].map((url) => new URL(url).origin);
+  if (new Set(origins).size !== origins.length) {
+    console.warn("Warning: Engawa and the towns should each have their own origin. The runtime tells partners apart by host.");
   }
   if (!existsSync(join(options.skill, "runtime"))) {
     throw new Error(`No runtime in ${options.skill}: clone https://github.com/cognizant-ai-labs/agentic-web next to this repository, or pass --skill with the agentify-website skill's folder.`);

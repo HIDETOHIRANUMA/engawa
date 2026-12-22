@@ -2,7 +2,7 @@
 // each site's tests with the real runtime and a scripted model.
 // Run: node tools/build.mjs && node tools/test.mjs [--out dist/local]
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -56,7 +56,8 @@ class TestRun {
     const towns = join(this.out, "towns");
     const folders = existsSync(towns) ? readdirSync(towns, { withFileTypes: true }).filter((entry) => entry.isDirectory()) : [];
     for (const id of folders.map((entry) => entry.name).sort()) {
-      sites.push([id, join(towns, id), "akiya_desk"]);
+      const site = JSON.parse(readFileSync(join(towns, id, "tests", "site.json"), "utf8"));
+      sites.push([id, join(towns, id), site.network]);
     }
     return sites;
   }
