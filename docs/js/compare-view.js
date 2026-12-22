@@ -114,7 +114,7 @@ export class CompareView {
       cond.append(Format.element("strong", `${main.name} terms`), Format.element("span", main.obligations));
       slot.append(cond);
     }
-    const facts = [`${search.matches.length} of ${search.housesListed} houses fit`];
+    const facts = [`${search.matches.length} of ${search.housesListed} listed houses fit`];
     if (best) {
       facts.push(`school ${Format.km(best.schoolKm)}`);
       if (best.hazards.length) {
