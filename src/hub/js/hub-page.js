@@ -1,4 +1,4 @@
-// Engawa's page: the household form, the line the towns may see, the three towns'
+// Engawa's page: the household form, the line the towns may see, the towns'
 // answers and the table that compares them. The assistant calls the same operations.
 import { Household } from "./household.js";
 import { TownAsker } from "./town-asker.js";

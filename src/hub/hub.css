@@ -592,7 +592,7 @@ code {
 
 @media (max-width: 1100px) {
   .town-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .town-card {
@@ -606,7 +606,7 @@ code {
   .for-towns,
   .how-grid,
   .town-tiles {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .household {
@@ -616,7 +616,20 @@ code {
 
 @media (max-width: 640px) {
   .field-triple {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* In one column, the budget's help line goes right under the budget. */
+  .field-triple > .field:first-child {
+    order: 1;
+  }
+
+  .field-triple .field-help {
+    order: 2;
+  }
+
+  .field-triple > .field:not(:first-child) {
+    order: 3;
   }
 }
 

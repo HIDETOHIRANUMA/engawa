@@ -4,12 +4,15 @@
 // The model router's address is answered here, so no request leaves this computer and no
 // real key is used. Needs the local servers (node tools/serve.mjs) and Playwright.
 // Run: node tools/chat-e2e.mjs [--hub http://127.0.0.1:8080/] [--shots folder]
+// Playwright comes from this folder's node_modules, or from PLAYWRIGHT_FROM (a folder whose
+// node_modules holds it), else from the global install. CHROME names the browser to use,
+// else /usr/bin/google-chrome when it exists, else Playwright's own Chromium.
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-const require = createRequire(process.env.PLAYWRIGHT_FROM || "/usr/local/lib/node_modules/");
-const { chromium } = require("playwright");
+const { chromium } = await import("playwright").catch(() => createRequire(process.env.PLAYWRIGHT_FROM || "/usr/local/lib/node_modules/")("playwright"));
+const CHROME = process.env.CHROME || (existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : undefined);
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -129,7 +132,7 @@ class ScriptedRouter {
 class ChatEndToEnd {
   async main() {
     mkdirSync(SHOTS, { recursive: true });
-    const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+    const browser = await chromium.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const router = new ScriptedRouter();
     this.router = router;

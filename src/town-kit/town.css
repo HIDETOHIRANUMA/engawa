@@ -622,17 +622,49 @@ body.consult-window main {
   .estimate-layout,
   .desk-layout,
   .hero-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .benefits ul {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
   .house-grid,
   .life-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .estimate-form,
+  .estimate-result,
+  .desk-form {
+    padding: 18px 16px;
+  }
+
+  .rules-table td,
+  .rules-table th {
+    padding: 8px 4px;
+  }
+
+  .rules-table .status-chip {
+    white-space: normal;
+  }
+}
+
+/* The town's name in Japanese never breaks inside the word. */
+#town-title span[lang="ja"] {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .house-money div {
+    padding: 8px 6px;
+  }
+
+  .house-money dd {
+    font-size: 0.88rem;
   }
 }

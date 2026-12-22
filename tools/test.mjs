@@ -54,7 +54,8 @@ class TestRun {
   sites() {
     const sites = [["Engawa", join(this.out, "hub"), "engawa"]];
     const towns = join(this.out, "towns");
-    for (const id of existsSync(towns) ? readdirSync(towns).sort() : []) {
+    const folders = existsSync(towns) ? readdirSync(towns, { withFileTypes: true }).filter((entry) => entry.isDirectory()) : [];
+    for (const id of folders.map((entry) => entry.name).sort()) {
       sites.push([id, join(towns, id), "akiya_desk"]);
     }
     return sites;

@@ -15,6 +15,7 @@ export class HubRender {
    */
   static page(towns, links) {
     const h = Html.escape;
+    const count = HubRender.countWord(towns.length);
     return `<!doctype html>
 <html lang="en">
 <head>
@@ -53,7 +54,7 @@ export class HubRender {
         <h1 id="hero-title">Ask the town before you give&nbsp;your&nbsp;name.</h1>
         <p class="tagline">Japan has 9 million empty houses, and every town has its own rules for helping people move in. Most ask for your name, address and ID before you see a single house. Engawa runs each town's published rules in your browser, so you can compare first and introduce yourself later.</p>
         <div class="hero-actions">
-          <a class="button" href="#situation">Compare three towns</a>
+          <a class="button" href="#situation">Compare ${count} towns</a>
           <a class="button ghost" href="#how">How it works</a>
         </div>
       </div>
@@ -152,7 +153,7 @@ ${[2, 3, 4, 5].map((rooms) => `                <option value="${rooms}">${rooms}
             </ul>
           </div>
           <div class="ask-row">
-            <button id="ask-towns" class="primary" type="submit">Ask the three towns</button>
+            <button id="ask-towns" class="primary" type="submit">Ask the ${count} towns</button>
             <button type="button" id="sample-household" class="secondary small">Use the sample family</button>
           </div>
           <p class="fineprint">No AI key needed here: each town's code loads from its own site and runs in this tab. Nothing about your household leaves this tab.</p>
@@ -161,7 +162,7 @@ ${[2, 3, 4, 5].map((rooms) => `                <option value="${rooms}">${rooms}
         <div id="answers" class="answers" aria-labelledby="answers-title">
           <div class="answers-head">
             <h3 id="answers-title">What each town says</h3>
-            <p id="answers-note" class="fineprint" aria-live="polite">Not asked yet. Press "Ask the three towns".</p>
+            <p id="answers-note" class="fineprint" aria-live="polite">Not asked yet. Press "Ask the ${count} towns".</p>
           </div>
           <div class="town-cards">
 ${towns.map((town) => HubRender.townCard(town)).join("\n")}
@@ -177,12 +178,12 @@ ${towns.map((town) => HubRender.townCard(town)).join("\n")}
           <div>
             <p class="eyebrow">Or ask in your own words</p>
             <h2 id="assistant-heading">Ask Engawa</h2>
-            <p>With your own AI key, Engawa's guide asks each town's own assistant and compares what they say. It can also open a town's desk request for you.</p>
+            <p>With your own AI key, two agents work for you. The guide talks with you and keeps your household on the form. The envoy is the only one that talks to towns, and it sends them only the line under "What a town will see".</p>
           </div>
           <ul class="promises">
             <li><strong>You allow each town first.</strong> A card shows exactly what will be sent.</li>
             <li><strong>Each town's assistant runs in this tab,</strong> on your key. The town's site only serves files.</li>
-            <li><strong>Your name goes in the town's own window,</strong> on its own site, only when you send.</li>
+            <li><strong>Your name goes in the town's own window,</strong> on its own site, only when you send. The chat shows you the desk's reference; no agent sees it.</li>
           </ul>
         </div>
         <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below, and so do the towns' assistants' calls. You confirm anything that cannot be undone before it happens.</p>
@@ -213,7 +214,7 @@ ${HubRender.diagram(towns)}
         <li class="how-card">
           <span class="step-num">2</span>
           <h3>Your browser runs them</h3>
-          <p>Engawa loads each town's bridge from the town's own site in a hidden frame and asks it what fits. With your AI key, each town's own assistant runs here too, after you allow it.</p>
+          <p>Engawa loads each town's bridge from the town's own site in a hidden frame and asks it what fits. With your AI key, Engawa's envoy asks each town's own assistant, which runs here too, after you allow it.</p>
         </li>
         <li class="how-card">
           <span class="step-num">3</span>
@@ -226,7 +227,7 @@ ${HubRender.diagram(towns)}
     <section class="section wrap" id="towns" aria-labelledby="towns-title">
       <div class="section-head">
         <p class="eyebrow">The towns</p>
-        <h2 id="towns-title">Three demo towns, three ways of living</h2>
+        <h2 id="towns-title">${HubRender.capital(count)} demo towns, ${count} ways of living</h2>
         <p class="lead">They are fictional, so their houses and numbers are made up. Their rules follow Japan's real relocation support for 2026, which each town sets in its own way.</p>
       </div>
       <div class="town-tiles">
@@ -275,6 +276,27 @@ ${towns.map((town) => HubRender.townTile(town)).join("\n")}
   /**
    * Part of a town's data, for the "For towns" section.
    */
+  /**
+   * A small count in words, as the page's headings say it, such as "three".
+   *
+   * :param n: The count.
+   * :return: The word, or the number itself from 13 on.
+   */
+  static countWord(n) {
+    const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    return words[n] || String(n);
+  }
+
+  /**
+   * The text with its first letter in capitals.
+   *
+   * :param text: The text.
+   * :return: The text, capitalised.
+   */
+  static capital(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
   static CODE_SAMPLE = `// town-data.js: one file per town
 programs: [{
   id: "relocation_grant",

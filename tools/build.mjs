@@ -1,4 +1,4 @@
-// Builds Engawa and its three demo towns as static agentic sites.
+// Builds Engawa and its demo towns as static agentic sites.
 //
 //   node tools/build.mjs [--hub URL] [--towns URL] [--out FOLDER] [--skill SKILL_DIR]
 //
@@ -50,6 +50,13 @@ class SiteBuild {
     }
     if (existsSync(join(SRC, "hub", "engawa.hocon"))) {
       await this.buildHub(towns);
+    }
+    // GitHub Pages runs Jekyll unless a site's root has .nojekyll, and Jekyll leaves out
+    // folders that start with a dot, such as .well-known.
+    for (const root of ["hub", "towns"]) {
+      if (existsSync(join(this.out, root))) {
+        writeFileSync(join(this.out, root, ".nojekyll"), "");
+      }
     }
     console.log(`Built Engawa at ${this.hub.href} and ${towns.length} towns under ${this.towns.href} into ${this.out}`);
   }
