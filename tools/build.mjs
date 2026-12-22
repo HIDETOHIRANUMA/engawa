@@ -119,12 +119,31 @@ class SiteBuild {
     const hocon = readFileSync(join(SRC, "town-kit", "akiya_desk.hocon"), "utf8")
       .replaceAll("__TOWN_NAME__", town.name)
       .replaceAll("__FRONT__", SiteBuild.frontName(town))
+      .replaceAll("__REQUESTS__", `${SiteBuild.frontName(town)}_requests`)
       .replaceAll("__SAMPLE_HOUSE__", SiteBuild.sampleHouse(town));
     writeFileSync(join(dir, "akiya_desk.hocon"), hocon);
     const sampleQueries = SiteBuild.sampleQueries(hocon);
     writeFileSync(join(dir, "agent-manifest.json"), `${JSON.stringify(SiteBuild.townManifest(town, sampleQueries), null, 2)}\n`);
     writeFileSync(join(dir, "links.json"), `${JSON.stringify({ version: 1, networks: { akiya_desk: {} } }, null, 2)}\n`);
     this.buildNetwork(dir, "akiya_desk");
+    SiteBuild.copyTests(dir, "town.test.mjs", { id: town.id, network: "akiya_desk", page: this.townUrl(town).href, hubOrigin: this.hub.origin });
+  }
+
+  /**
+   * Copy a site's tests, the test stand-ins and the site's facts for the tests.
+   *
+   * :param dir: The site's folder.
+   * :param name: The test file in src/tests.
+   * :param site: The facts the tests read from tests/site.json.
+   */
+  static copyTests(dir, name, site) {
+    mkdirSync(join(dir, "tests"), { recursive: true });
+    for (const file of readdirSync(join(SRC, "tests"))) {
+      if (file === name || !file.endsWith(".test.mjs")) {
+        cpSync(join(SRC, "tests", file), join(dir, "tests", file));
+      }
+    }
+    writeFileSync(join(dir, "tests", "site.json"), `${JSON.stringify(site, null, 2)}\n`);
   }
 
   /**
@@ -169,6 +188,11 @@ class SiteBuild {
     writeFileSync(join(dir, "agent-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     writeFileSync(join(dir, "links.json"), `${JSON.stringify({ version: 1, networks: { engawa: {} } }, null, 2)}\n`);
     this.buildNetwork(dir, "engawa");
+    SiteBuild.copyTests(dir, "hub.test.mjs", {
+      network: "engawa",
+      page: this.hub.href,
+      towns: directory.map((entry) => ({ id: entry.id, name: entry.name, network: entry.network, tool: entry.tool, origin: new URL(entry.site).origin })),
+    });
   }
 
   /**
@@ -433,7 +457,8 @@ function readOptions(argv) {
     hub: "http://127.0.0.1:8080/",
     towns: "http://localhost:8081/",
     out: join(ROOT, "dist", "local"),
-    skill: process.env.SKILL_DIR || "/home/user/cognizant-ai-labs/agentic-web/skills/agentify-website",
+    // A clone of github.com/cognizant-ai-labs/agentic-web next to this repository.
+    skill: process.env.SKILL_DIR || join(ROOT, "..", "agentic-web", "skills", "agentify-website"),
     kit: "https://github.com/cognizant-ai-labs/agentic-web",
   };
   for (let index = 0; index < argv.length; index += 2) {
@@ -449,7 +474,7 @@ function readOptions(argv) {
     }
   }
   if (!existsSync(join(options.skill, "runtime"))) {
-    throw new Error(`No runtime in ${options.skill}: pass --skill with the agentify-website skill's folder.`);
+    throw new Error(`No runtime in ${options.skill}: clone https://github.com/cognizant-ai-labs/agentic-web next to this repository, or pass --skill with the agentify-website skill's folder.`);
   }
   return options;
 }

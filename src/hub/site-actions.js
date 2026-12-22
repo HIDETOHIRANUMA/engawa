@@ -72,7 +72,7 @@ class SiteActions {
   static setHousehold() {
     return {
       name: "set_household",
-      description: "Call it when the visitor tells you about their household or what they need: change only the values they gave on Engawa's form, keeping the rest. Returns the new requestText, or ok false with a reason. Never takes names or contacts.",
+      description: "Call it only when the visitor asks or tells you about their household or what they need: change only the values they gave on Engawa's form, keeping the rest. Returns the new requestText, or ok false with a reason. Never takes names or contacts.",
       effect: "write",
       inputSchema: {
         type: "object",

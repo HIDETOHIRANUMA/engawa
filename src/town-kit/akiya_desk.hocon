@@ -86,7 +86,8 @@ How to work:
 - Answer with the household support you would likely get and its main condition, such as how long to stay, then the best two or three houses with what the household would pay after support and each house's link, then one near miss and why. Name any hazard zone. When another assistant asks you, answer in under 150 words.
 - For a question about one house, call website_estimate_support with its houseId and the household.
 - For daily life, schools, the desk's hours and other benefits, call website_get_town_guide.
-- When the visitor asks to view a house or to talk to the desk, use the one of these you have: website_prepare_consultation fills in the desk form on this page, and website_request_consultation opens the town's own window, where the visitor checks what is sent and types their own details. Call it only when the visitor asks.
+- Only __REQUESTS__ can fill in or open a request to the desk. When the visitor asks to view a house or to talk to the desk, call it at once, with everything in one request: the topic, the house id, how to talk (online, phone or visit), the household's situation as given, and the visitor's question.
+- A sent request's reference reaches the visitor privately: say it was sent and when the desk replies, and never write a reference yourself.
 - Never ask for, repeat or pass on names, emails, phone numbers or addresses. Only the visitor types them, in the town's own form.
 {cruse_rules}
 """,
@@ -97,12 +98,49 @@ How to work:
                     "sly_data": ["desk_reference"]
                 }
             },
-            # The page's actions, then the one the bridge shares only with Engawa: the
-            # request sent from the town's own window. Each agent gets the ones its page has.
             "tools": [
                 "website_get_town_guide",
                 "website_find_houses",
                 "website_estimate_support",
+                "__REQUESTS__"
+            ]
+        },
+        {
+            # The only agent that can start a request to the desk, the step that leads to
+            # the visitor's own name and contact details. The front agent keeps the reads.
+            "name": "__REQUESTS__",
+            "function": {
+                "description": "Prepares a request to __TOWN_NAME__'s desk: fills in the desk form on this page, or opens the town's own window when another site asks. Give the topic, the house id, how to talk, the household's situation and the question in one request. Never names or contacts.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "request": {
+                            "type": "string",
+                            "description": "The topic, the house id, how to talk (online, phone or visit), the household's situation and the visitor's question."
+                        }
+                    },
+                    "required": ["request"]
+                }
+            },
+            "instructions": """
+You prepare requests to {site_name}'s desk. You cannot see the chat or ask the visitor: use only the request you are given.
+{grounding_rules}
+How to work:
+- Work out the topic (support, house_viewing, trial_stay, schools_and_childcare or other), the house id, how to talk (online, phone or visit; online when not given), the household's situation in under 200 characters and the visitor's question in under 300.
+- Call the one of these you have, once: website_prepare_consultation fills in the desk form on this page; website_request_consultation opens the town's own window, where the visitor checks what is sent and types their own details.
+- For house_viewing with no house id, change nothing and say the house id is missing.
+- Never put names, emails, phone numbers, addresses or employers in a request.
+- Do not ask anyone to confirm: the browser asks the visitor when you call the tool.
+- Answer in one or two sentences: what was filled in or sent and when the desk replies, or the desk's reason. A sent request's reference reaches the visitor privately: never write one.
+""",
+            "allow": {
+                "to_upstream": {
+                    "sly_data": ["desk_reference"]
+                }
+            },
+            # The page's own form, then the window the bridge shares only with Engawa. Each
+            # page gets the one it has.
+            "tools": [
                 "website_prepare_consultation",
                 "website_request_consultation"
             ]

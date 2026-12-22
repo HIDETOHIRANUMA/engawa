@@ -124,7 +124,7 @@ export class TownPage {
    * :return: The address.
    */
   pageUrl() {
-    const href = this.doc.location ? this.doc.location.href : "https://example.invalid/";
+    const href = this.doc.location?.href || this.doc.URL || "https://example.invalid/";
     return href.split("#")[0];
   }
 
