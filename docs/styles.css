@@ -2016,7 +2016,7 @@ table.compare td.best {
 
 .how h2 {
   padding: 0 var(--pad) clamp(36px, 4vw, 72px);
-  font-size: min(11.6vw, 14rem);
+  font-size: clamp(2.9rem, 8.6vw, 11rem);
 }
 
 .how-steps {
