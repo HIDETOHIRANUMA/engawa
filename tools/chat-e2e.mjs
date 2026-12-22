@@ -18,7 +18,8 @@ const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const HUB = option("--hub", "http://127.0.0.1:8080/");
 const SHOTS = option("--shots", "/tmp/engawa-e2e");
-const ROUTER = "https://api.otari.ai/api/v1/chat/completions";
+const ROUTER_BASE = "https://api.otari.ai/api/v1";
+const ROUTER = `${ROUTER_BASE}/chat/completions`;
 const FAMILY = { adults: 2, childrenAges: [3, 7], yearsIn23Wards: 6, livedThereLastYear: true, work: "local_job" };
 
 /**
@@ -139,9 +140,14 @@ class ChatEndToEnd {
     this.router = router;
     this.browser = browser;
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
-    await context.route(`${ROUTER}*`, async (route) => {
+    await context.route(`${ROUTER_BASE}/**`, async (route) => {
       if (route.request().method() === "OPTIONS") {
         await route.fulfill({ status: 204, headers: cors });
+        return;
+      }
+      // The settings' model check gets no catalog, as from a provider that publishes none.
+      if (!route.request().url().startsWith(ROUTER)) {
+        await route.fulfill({ status: 404, headers: cors, body: "" });
         return;
       }
       const reply = router.reply(JSON.parse(route.request().postData()));
@@ -149,7 +155,11 @@ class ChatEndToEnd {
     });
     // Nothing else may leave this computer.
     const outside = [];
-    await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost|api\.otari\.ai)/, async (route) => {
+    await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, async (route) => {
+      if (route.request().url().startsWith(`${ROUTER_BASE}/`)) {
+        await route.fallback();
+        return;
+      }
       outside.push(route.request().url());
       await route.abort();
     });
