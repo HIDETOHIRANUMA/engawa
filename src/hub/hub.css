@@ -1005,7 +1005,7 @@ table.compare td.best {
   grid-template-columns: minmax(300px, 31%) minmax(0, 1fr);
   gap: clamp(32px, 4vw, 80px);
   align-items: start;
-  padding: clamp(96px, 9vw, 170px) var(--pad) clamp(72px, 8vw, 130px);
+  padding: clamp(128px, 11.6vw, 214px) var(--pad) clamp(72px, 8vw, 130px);
   background: linear-gradient(#0a5fcb, #1f92e6 60%, #57bdf0);
   color: #ffffff;
 }
