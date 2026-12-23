@@ -1053,7 +1053,7 @@ table.compare td.best {
   position: absolute;
   right: 44px;
   bottom: calc(100% - 6px);
-  width: clamp(110px, 10vw, 170px);
+  width: clamp(119px, 10.8vw, 184px);
   height: auto;
 }
 
@@ -1478,7 +1478,7 @@ table.compare td.best {
   }
 
   .talk-cat {
-    width: 120px;
+    width: 130px;
   }
 
   .town-tile {

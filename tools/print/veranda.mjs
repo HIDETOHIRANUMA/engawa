@@ -64,7 +64,7 @@ export function veranda({ W = 2400, H = 1350, edge = 1078, fx = 1545, k = 4.1, p
 
 /** The cat alone, for the top edge of the chat. */
 export function catPicture() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" width="150" height="150">${cat(62, 144, 3.9)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 150" width="162" height="150">${cat(62, 144, 3.9)}</svg>`;
 }
 
 /** The family alone on an open sky, for the small browser window in "How it works". */
